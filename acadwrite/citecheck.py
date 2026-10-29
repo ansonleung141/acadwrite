@@ -45,14 +45,24 @@ _DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/",
 
 
 def clean_doi(doi):
-    """Accept '10.x/y', 'doi:10.x/y' or a doi.org URL; drop trailing punctuation."""
-    doi = (doi or "").strip()
+    """Accept '10.x/y', 'doi:10.x/y' or a doi.org URL; drop wrappers.
+
+    HTML entities are decoded, angle brackets and internal whitespace removed,
+    a 'doi:' marker is found anywhere in the string, and trailing sentence
+    punctuation is dropped.
+    """
+    import html
+    doi = html.unescape(doi or "").strip().strip("<>").strip()
+    low = doi.lower()
+    idx = low.rfind("doi:")
+    if idx != -1:
+        doi = doi[idx + 4:].strip()
     low = doi.lower()
     for prefix in _DOI_PREFIXES:
         if low.startswith(prefix):
             doi = doi[len(prefix):]
             break
-    return doi.strip().rstrip(".,;")
+    return re.sub(r"\s+", "", doi).rstrip(".,;)]")
 
 
 def notes_blocks(notes):

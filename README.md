@@ -74,6 +74,17 @@ phrases.json). All sources cited inline in those files.
 
 ## Changelog
 
+**2.0.2** — second review round. Guard: the % unit is captured again, APA
+2020a/2020b suffixes are distinct, unspaced [1,2] merges and [3-5] ranges
+are canonical, decimal commas are not thousands separators, and digits
+inside citations/URLs/DOIs are not counted twice. Detector: scores only the
+prose view, so tables, captions, headings and hard wrapping cannot move the
+score; bullets no longer activate paragraph CV; spans_total added and the
+output contract corrected. qa tolerates partial hand-edited constructs and
+detects circular inherits. citecheck cleans DOI wrappers/HTML entities and
+emits a JSON envelope on an unreadable ledger. Colon lead-ins of five words
+or more stay in the prose view.
+
 **2.0.1** — post-build review fixes. Guard compares protected spans
 canonically (0.5/.5, 1,000/1000, 50 %/50%, [1],[2]/[1,2] merge, author-year
 punctuation) and catches text loss, while a legitimate added paragraph no

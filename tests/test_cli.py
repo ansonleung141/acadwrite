@@ -97,7 +97,7 @@ def test_short_file_does_not_issue_register_fails(tmp_path):
 
 
 def test_version_is_2():
-    assert "2.0.1" in run("--version").stdout
+    assert "2.0.2" in run("--version").stdout
 
 
 def test_new_scaffolds_a_citecheckable_project(tmp_path):

@@ -212,3 +212,37 @@ def test_cell_metadata_and_missing_constructs_do_not_crash_the_gate():
     result = qa.evaluate(read_sample("sample_academic"), section="custom", bands=table)
     missing = [r for r in result["rows"] if r["construct"] and r["construct"] != "sentence_mean"]
     assert all(r["status"] in ("INFO", "n/a") for r in missing)
+
+
+def test_partial_construct_uses_defaults():
+    table = bands()
+    cell = table["cells"]["essay_fulltext"]
+    cell["sentence_mean"] = {"warn": cell["sentence_mean"]["warn"]}
+    result = qa.evaluate(read_sample("sample_academic"), bands=table)
+    row = [r for r in result["rows"] if r["construct"] == "sentence_mean"][0]
+    assert row["scored"] and row["provenance"] == "unreviewed"
+
+
+def test_circular_inherits_is_a_clear_error():
+    import pytest
+    table = bands()
+    table["cells"]["loop"] = {"inherits": "loop"}
+    with pytest.raises(ValueError):
+        qa.resolve_cell(table, "loop")
+
+
+def test_circular_inherits_is_a_clean_cli_error(tmp_path):
+    import json as _json
+    import subprocess, sys as _sys
+    from conftest import ROOT
+    path = tmp_path / "bands.json"
+    table = bands()
+    table["cells"]["loop"] = {"inherits": "loop"}
+    path.write_text(_json.dumps(table), encoding="utf-8")
+    doc = tmp_path / "doc.txt"
+    doc.write_text("A sentence.", encoding="utf-8")
+    out = subprocess.run([_sys.executable, "-m", "acadwrite.cli", "qa",
+                          str(doc), "--section", "loop"],
+                         cwd=ROOT, capture_output=True, text=True,
+                         env={**os.environ, "ACADWRITE_BANDS": str(path)})
+    assert out.returncode == 2 and "Traceback" not in out.stderr

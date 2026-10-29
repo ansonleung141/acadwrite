@@ -101,3 +101,8 @@ def test_equation_line_with_terminal_punctuation_is_kept():
 
 def test_equation_line_without_punctuation_is_dropped():
     assert M.prose_text("E = mc2\n\nThe result held.") == "The result held."
+
+
+def test_colon_lead_in_sentence_is_kept():
+    text = "The following procedure was used:\n\nWe heated the sample. We cooled it slowly."
+    assert "following procedure" in M.prose_text(text)

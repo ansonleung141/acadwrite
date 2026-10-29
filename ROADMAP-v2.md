@@ -10,10 +10,11 @@ of this already exists at `tests/` (229 passed / 42 xfailed defects / 7 skipped,
 verified 2026-10-28 via `uvx pytest tests/`).
 
 **Shipped (2026-10-29):** v2.0.0 built by executing tasks/TASK-01..07, then
-v2.0.1 (post-build independent review fixes) — 342 passed / 6 skipped, tags
-v2.0.0 and v2.0.1. Remaining Anson-only work: corpus collection (≥30 human
-documents per cell), candidate-band review and tightening, voice calibration
-from his own writing, and the first real end-to-end coursework run.
+v2.0.1 and v2.0.2 from two independent review rounds — 359 passed / 6
+skipped, tags v2.0.0, v2.0.1 and v2.0.2. Remaining Anson-only work: corpus
+collection (≥30 human documents per cell), candidate-band review and
+tightening, voice calibration from his own writing, and the first real
+end-to-end coursework run.
 
 ---
 

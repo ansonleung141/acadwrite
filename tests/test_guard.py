@@ -85,3 +85,42 @@ def test_deleting_most_of_the_text_is_caught():
     kept = BASE.split("\n\n")[0]
     result = G.check(BASE, kept)
     assert any(f.startswith("TEXT LOSS") for f in result["drift"]["findings"])
+
+
+# ------------------------------------------------- percent, suffixes, citations
+def test_dropped_percent_sign_is_caught():
+    result = G.check("The yield was 45% overall.", "The yield was 45 overall.")
+    assert not result["clean"]
+    assert any(m["span"] == "45%" for m in result["missing"])
+
+
+def test_percent_spacing_is_clean():
+    assert G.check("Yield was 50 % total.", "Yield was 50% total.")["clean"]
+
+
+def test_apa_year_suffix_is_caught():
+    result = G.check("(Smith, 2020a) argues this.", "(Smith 2020b) argues this.")
+    assert not result["clean"]
+
+
+def test_unspaced_citation_merge_is_clean():
+    assert G.check("See [1],[2] for details.", "See [1,2] for details.")["clean"]
+
+
+def test_citation_range_compression_is_clean():
+    assert G.check("See [3],[4],[5].", "See [3-5].")["clean"]
+    assert G.check("See [12, 13].", "See [12,13].")["clean"]
+
+
+def test_decimal_comma_is_not_a_thousands_separator():
+    assert not G.check("The dose was 1,5 mg.", "The dose was 15 mg.")["clean"]
+    assert G.check("The dose was 1,5 mg.", "The dose was 1.5 mg.")["clean"]
+
+
+def test_url_deletion_reports_one_violation():
+    result = G.check("See https://x.org/a for details.", "See  for details.")
+    assert len(result["missing"]) == 1
+
+
+def test_unit_without_a_space_is_clean():
+    assert G.check("The mass was 2.5 GB.", "The mass was 2.5GB.")["clean"]

@@ -2,11 +2,12 @@
 
 Run after every revise/humanize pass:  acadwrite guard BEFORE AFTER
 
-  1. Protected spans (numbers with units, percentages, citations, DOIs, URLs,
-     CVE/RFC ids, acronyms, inline code) must survive as the same MULTISET.
-     Spans are compared canonically, so pure formatting edits are clean:
-     0.5 -> .5, 1,000 -> 1000, "50 %" -> "50%", (Smith, 2020) -> (Smith 2020),
-     and an IEEE citation merge [1], [2] -> [1, 2].
+  1. Protected spans (numbers with units or %, citations, DOIs, URLs, CVE/RFC
+     ids, acronyms, inline code) must survive as the same MULTISET. Spans are
+     compared canonically, so pure formatting edits are clean: 0.5 -> .5,
+     1,000 -> 1000, "50 %" -> "50%", (Smith, 2020) -> (Smith 2020), and an IEEE
+     citation merge [1], [2] -> [1, 2]. Digits inside a citation, URL, DOI,
+     RFC or code span are not counted twice.
   2. Drift: the measured humanizer signature (padding + lower diversity,
      longer and more uniform sentences) fails the pass; so does deleting a
      large share of the text. Legitimate finishing edits (reordering,
@@ -18,13 +19,17 @@ from collections import Counter
 
 from . import metrics as M
 
-UNIT = (r"(?:%|GB|MB|KB|TB|MiB|GiB|MHz|GHz|kHz|Hz|ms|s|sec|seconds|minutes|"
+# Word units end with \b; the percent sign does not, so it is a separate
+# alternative — appending \b to '%' makes it unmatchable before a space.
+UNIT = (r"(?:GB|MB|KB|TB|MiB|GiB|MHz|GHz|kHz|Hz|ms|s|sec|seconds|minutes|"
         r"hours|min|hrs|bytes?|bits?|Mbit/s|Gbit/s|kbit/s|km/h|kg|mg|mL|L|kV|"
         r"V|mA|A|W|kW|\u00b0C|K)")
 NUMBER_RE = re.compile(
-    r"(?<![\w])(?:\d+(?:[.,]\d+)*|\.\d+)(?:\s?" + UNIT + r"\b)?(?!\w)(?!\.\d)")
+    r"(?<![\w.])(?P<sign>[+\-\u2212])?(?:\d+(?:[.,]\d+)*|\.\d+)"
+    r"(?:\s?%|\s?" + UNIT + r"\b)?(?!\w)(?!\.\d)")
 CITATION_RE = re.compile(r"\[(\d+(?:\s*[-,\u2013]\s*\d+)*)\]")
-AUTHOR_YEAR_RE = re.compile(r"\(([A-Z][A-Za-z'\u2019\-]+)(?: et al\.)?,? (\d{4})[a-z]?\)")
+AUTHOR_YEAR_RE = re.compile(
+    r"\(([A-Z][A-Za-z'\u2019\-]+)(?: et al\.?)?,? (\d{4})([a-z])?\)")
 CODE_RE = re.compile(r"`[^`\n]+`")
 URL_RE = re.compile(r"https?://[^\s)>\]]+")
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s,;)\]]+")
@@ -46,24 +51,21 @@ THRESHOLDS = {
 
 def _number_key(m):
     raw = m.group(0)
-    unit = ""
-    mm = re.match(r"^([\d.,]+)\s?(.*)$", raw)
-    if mm:
-        digits, unit = mm.group(1), mm.group(2).lower()
-    else:
-        digits, unit = raw, ""
-    digits = digits.replace(",", "")
-    if digits.startswith("."):
-        digits = "0" + digits
-    try:
-        value = float(digits)
-    except ValueError:
+    sign = -1 if m.group("sign") in ("-", "\u2212") else 1
+    mm = re.match(r"^[+\-\u2212]?([\d.,]+)\s?(.*)$", raw)
+    if not mm:
         return ("number", raw)
-    return ("number", value, unit)
+    digits, unit = mm.group(1), mm.group(2).lower()
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+", digits):
+        value = float(digits.replace(",", ""))          # thousands separators
+    else:
+        value = float(digits.replace(",", "."))         # decimal comma or dot
+    return ("number", sign * value, unit)
 
 
 def _author_year_key(m):
-    return ("author_year", m.group(1).lower().replace("\u2019", "'"), int(m.group(2)))
+    return ("author_year", m.group(1).lower().replace("\u2019", "'"),
+            int(m.group(2)), (m.group(3) or "").lower())
 
 
 def _citation_numbers(m):
@@ -90,24 +92,43 @@ def _span_index(text):
         entry = index.setdefault(key, {"text": display, "count": 0})
         entry["count"] += 1
 
-    # Citations count per cited number, so grouping is formatting: [1], [2]
-    # and [1, 2] are the same set.
-    for m in CITATION_RE.finditer(text):
+    protected = []
+
+    def keep(pattern):
+        spans = []
+        for m in pattern.finditer(text):
+            protected.append((m.start(), m.end()))
+            spans.append(m)
+        return spans
+
+    for m in keep(CODE_RE):
+        add(("code", m.group(0)), m.group(0))
+    for m in keep(URL_RE):
+        add(("url", m.group(0)), m.group(0))
+    for m in keep(DOI_RE):
+        add(("doi", m.group(0).lower().rstrip(".")), m.group(0).strip())
+    for m in keep(CVE_RE):
+        add(("cve", m.group(0)), m.group(0))
+    for m in keep(RFC_RE):
+        add(("rfc", re.sub(r"\s+", " ", m.group(0)).upper()), m.group(0).strip())
+    for m in keep(CITATION_RE):
         for n in _citation_numbers(m):
             add(("citation", n), "[%d]" % n)
-    patterns = [
-        ("code", CODE_RE, lambda m: ("code", m.group(0))),
-        ("url", URL_RE, lambda m: ("url", m.group(0))),
-        ("doi", DOI_RE, lambda m: ("doi", m.group(0).lower().rstrip("."))),
-        ("cve", CVE_RE, lambda m: ("cve", m.group(0))),
-        ("rfc", RFC_RE, lambda m: ("rfc", re.sub(r"\s+", " ", m.group(0)).upper())),
-        ("author_year", AUTHOR_YEAR_RE, _author_year_key),
-        ("number", NUMBER_RE, _number_key),
-        ("acronym", ACRONYM_RE, lambda m: ("acronym", m.group(0))),
-    ]
-    for _, pattern, keyfn in patterns:
-        for m in pattern.finditer(text):
-            add(keyfn(m), m.group(0).strip())
+    for m in keep(AUTHOR_YEAR_RE):
+        add(_author_year_key(m), m.group(0))
+
+    def overlaps(m):
+        return any(m.start() < e and s < m.end() for s, e in protected)
+
+    for m in NUMBER_RE.finditer(text):
+        if overlaps(m):
+            continue
+        protected.append((m.start(), m.end()))
+        add(_number_key(m), m.group(0).strip())
+    for m in ACRONYM_RE.finditer(text):
+        if overlaps(m):
+            continue
+        add(("acronym", m.group(0)), m.group(0))
     return index
 
 

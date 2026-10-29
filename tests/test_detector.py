@@ -85,3 +85,29 @@ def test_span_line_numbers_match_the_source_file():
     result = D.analyse(text)
     span = [s for s in result["spans"] if s["feature"] == "copula_avoidance"][0]
     assert text.splitlines()[span["line"] - 1].strip().startswith("This serves as")
+
+
+# ------------------------------------------- formatting must not move the score
+def test_table_does_not_inflate_the_score():
+    base = read_sample("test_converged")
+    table = ("\n\n| A | B |\n|---|---|\n"
+             "| it is important to note that this serves as a testament | the comprehensive approach |\n"
+             "| it is important to note that this serves as a testament | the comprehensive approach |\n")
+    assert D.analyse(base + table)["score"] == D.analyse(base)["score"]
+
+
+def test_hard_wrap_does_not_change_the_score():
+    import textwrap
+    base = read_sample("test_converged")
+    assert D.analyse(textwrap.fill(base, 72))["score"] == D.analyse(base)["score"]
+
+
+def test_bullets_do_not_activate_paragraph_cv():
+    text = "\n".join(["- The probe measured the same value under controlled conditions."] * 12)
+    text += "\n\nA closing sentence summarises the result."
+    assert D.analyse(text)["features"]["para_cv"]["value"] is None
+
+
+def test_span_truncation_reports_the_true_total():
+    result = D.analyse(read_sample("test_ai"))
+    assert result["spans_total"] >= len(result["spans"])

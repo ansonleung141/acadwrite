@@ -41,7 +41,8 @@ LENGTH_SENSITIVE = {"mtld", "hdd", "awl_pct", "hedges_per_1000", "nomz_per_1000"
 
 
 def load_bands(path=None):
-    with open(path or os.path.join(DATA_DIR, "bands.json"), encoding="utf-8") as f:
+    path = path or os.environ.get("ACADWRITE_BANDS") or os.path.join(DATA_DIR, "bands.json")
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -51,15 +52,20 @@ def cell_name(genre="essay", section=None):
     return "%s_fulltext" % (genre or "essay")
 
 
-def resolve_cell(bands, name):
+def resolve_cell(bands, name, _seen=None):
     """Merge a cell over its parent: construct dicts merge key by key.
 
-    Non-dict entries (e.g. a bench-written "n_docs") are carried over as-is by
-    ignoring them here; they are metadata, not constructs.
+    Non-dict entries (e.g. a bench-written "n_docs") are ignored: they are
+    metadata, not constructs. A circular `inherits` chain raises a clear
+    ValueError instead of recursing forever.
     """
+    seen = set() if _seen is None else _seen
+    if name in seen:
+        raise ValueError("circular inherits in bands.json: %s" % name)
+    seen.add(name)
     raw = bands["cells"][name]
     parent = raw.get("inherits")
-    base = resolve_cell(bands, parent) if parent else {}
+    base = resolve_cell(bands, parent, seen) if parent else {}
     out = {k: dict(v) for k, v in base.items() if isinstance(v, dict)}
     for key, value in raw.items():
         if key == "inherits" or not isinstance(value, dict):
@@ -120,13 +126,14 @@ def evaluate(text, genre="essay", section=None, bands=None):
             row["status"] = "n/a" if value is None else "INFO"
         else:
             spec = cell.get(construct)
-            if spec is None:
+            if spec is None or "warn" not in spec:
                 row["status"] = "n/a" if value is None else "INFO"
                 row["note"] = "no band for this cell"
             else:
-                row["provenance"] = spec["provenance"]
-                status, note = band_status(value, spec["warn"], spec["fail"], spec["fail_enabled"])
-                if spec["report_only"]:
+                row["provenance"] = spec.get("provenance", "unreviewed")
+                status, note = band_status(value, spec["warn"], spec.get("fail"),
+                                           spec.get("fail_enabled", False))
+                if spec.get("report_only", False):
                     row["status"] = "n/a" if value is None else "INFO"
                     row["note"] = "report-only in %s" % name
                 else:

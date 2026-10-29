@@ -1,7 +1,7 @@
 ---
 name: academic-writing
 description: "Use when writing or checking academic essays/reports/labs."
-version: 2.0.1
+version: 2.0.2
 author: Hermes Agent (built for Anson)
 license: MIT
 metadata:
@@ -107,7 +107,7 @@ cell: six for essay/report full text (Flesch Reading Ease, mean sentence
 length, sentence-length SD, hedges, nominalizations, transition-marked
 sentences); three for lab full text (register and cohesion are report-only —
 Anson's plain lab register is not a defect, never inflate it); section cells
-score 3–5, and `--section` selects the cell and ignores `--genre`, so a lab
+score 3–6, and `--section` selects the cell and ignores `--genre`, so a lab
 section run can still score register. All other rows are INFO and never
 change the verdict. Verdict: any FAIL row, a high detector band, or 4+ WARN
 rows → FAIL; 1–3 WARN → WARN; else PASS. Run the gate on ≥300 words: below
@@ -145,8 +145,11 @@ course requires it.
 
 - Source-lock: cite only what is in the notes; mark anything else
   [NOT IN SOURCES] and resolve it before it reaches the draft.
-- Numbers, formulas, table rows and identifiers stay byte-identical through
-  every pass — `acadwrite guard` proves it.
+- Numbers, formulas, table rows and identifiers must survive every pass:
+  `acadwrite guard` checks the protected spans (numbers, units, %, citations,
+  DOIs, acronyms, code) are still there, treating formatting-only edits as
+  equivalent (0.5/.5, 1,000/1000, 50 %/50%). It is a safety net, not a proof
+  that meaning is unchanged — read the diff too.
 - Show Anson the outline, each section draft, and the final version; he
   reviews, approves, records demos and submits.
 - Never hand the student a finished piece he has not engaged with: the
@@ -165,6 +168,9 @@ can defend out loud.
 - Tests: `cd ~/.hermes/academic-writing && ~/.hermes/bin/uvx pytest tests/ -q`
   (pytest is not in the Hermes venv). Golden snapshots regenerate only with
   `ACADWRITE_UPDATE_GOLDEN=1`, reviewed as a diff.
+- If `acadwrite` answers like older code, check `type -a acadwrite`: a copy
+  earlier on PATH shadows the launcher. Confirm with
+  `python3 -m acadwrite.cli --version` run from the repo.
 - Recalibration: collect ≥30 human documents per cell into a corpus
   (layout in acadwrite/bench.py), run `acadwrite bench alarm CORPUS` and
   `acadwrite bench bands CORPUS OUT`, review the candidates with Anson,

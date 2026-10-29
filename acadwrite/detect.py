@@ -13,8 +13,8 @@ import re
 from collections import Counter
 
 from . import DATA_DIR
-from .metrics import (tokenize, sentences, sentence_stats, prose_text, load_freq,
-                      TRANSITIONS, STOP)
+from .metrics import (tokenize, sentences, sentence_stats, prose_text, prose_units,
+                      load_freq, TRANSITIONS, STOP)
 
 CAVEAT = ("Stylistic AI-likeness is a revision signal, not evidence of authorship. "
           "It cannot tell AI generation from AI polishing, human editing, or L2 "
@@ -107,13 +107,25 @@ def opener_stats(text):
 
 
 def paragraph_stats(text):
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = [p for p in re.split(r"\n\s*\n", text)
+             if p.strip() and not re.match(r"[-*\u2022]\s", p.strip())]
     lens = [len(tokenize(p)) for p in paras]
     if len(lens) < 2:
         return {"n": len(lens), "mean": lens[0] if lens else 0, "sd": 0.0, "cv": 0.0}
     mean = sum(lens) / len(lens)
     sd = math.sqrt(sum((x - mean) ** 2 for x in lens) / len(lens))
     return {"n": len(lens), "mean": mean, "sd": sd, "cv": sd / mean if mean else 0.0}
+
+
+def _refine_line(raw, needle, fallback):
+    """Find the source line of a phrase matched inside a joined prose unit."""
+    want = re.sub(r"\s+", " ", needle.lower())
+    lines = raw.splitlines()
+    stop = min(len(lines), fallback + 12)
+    for i in range(max(0, fallback - 1), stop):
+        if want in re.sub(r"\s+", " ", lines[i].lower()):
+            return i + 1
+    return fallback
 
 
 def transition_pct(text):
@@ -164,25 +176,34 @@ def analyse(text, phrases=None, rank=None):
     phrases = phrases if phrases is not None else load_phrases()
     rank = rank if rank is not None else _rank()
     base = load_baselines()["features"]
-    prose = prose_text(text)
+    blocks = prose_units(text)
+    prose = "\n\n".join(u for u, _ in blocks)
     words = tokenize(prose)
     n_words = max(1, len(words))
 
-    # Spans are computed on the raw text (so line numbers match the file), but
-    # rates use prose words. Negative parallelism is claimed first: it is a
-    # construction ("not only ... but"), and the phrase dictionary contains
-    # "not only", which would otherwise shadow every occurrence.
-    negpar = _regex_spans(text, NEG_PAR_RE, [])
-    neg_taken = [(s["line"], s["start"], s["end"]) for s in negpar]
-    hits = [h for h in phrase_hits(text, phrases)
-            if not any(h["line"] == l and h["start"] < e and s < h["end"]
-                       for l, s, e in neg_taken)]
+    # Matching runs on the prose units (the same view the metrics score), so
+    # tables, captions, headings and hard-wrapped lines cannot inflate or
+    # deflate the score. Each hit is mapped back to its source line.
+    hits, negpar, copula, tails = [], [], [], []
+    for unit, line0 in blocks:
+        nspans = _regex_spans(unit, NEG_PAR_RE, [])
+        taken = [(s["line"], s["start"], s["end"]) for s in nspans]
+        uhits = [h for h in phrase_hits(unit, phrases)
+                 if not any(h["start"] < e and s < h["end"] for _, s, e in taken)]
+        taken += [(h["line"], h["start"], h["end"]) for h in uhits]
+        ucop = _regex_spans(unit, COPULA_RE, taken)
+        utails = _regex_spans(unit, PARTICIPLE_TAIL_RE, taken)
+        for h in uhits:
+            h["line"] = _refine_line(text, h["phrase"], line0)
+        for s in nspans + ucop + utails:
+            s["line"] = _refine_line(text, s["text"], line0)
+        hits.extend(uhits)
+        negpar.extend(nspans)
+        copula.extend(ucop)
+        tails.extend(utails)
     sev = Counter(h["severity"] for h in hits)
     weighted = sev[3] * 6 + sev[2] * 2.5 + sev[1] * 1
     density = 150 * weighted / n_words
-    taken = [(h["line"], h["start"], h["end"]) for h in hits] + neg_taken
-    copula = _regex_spans(text, COPULA_RE, taken)
-    tails = _regex_spans(text, PARTICIPLE_TAIL_RE, taken)
 
     ss = sentence_stats(prose)
     op = opener_stats(prose)
@@ -238,7 +259,7 @@ def analyse(text, phrases=None, rank=None):
         "band": "insufficient evidence" if insufficient else band_of(total),
         "score_label": "stylistic AI-likeness",
         "features": features,
-        "spans": spans[:40],
+        "spans": spans[:40], "spans_total": len(spans),
         "hits": hits, "sev_counts": dict(sev),
         "weighted_hits_per_150": round(density, 2),
         "sentence_stats": ss, "openers": op, "paragraph_stats": ps, "frequency": fp,

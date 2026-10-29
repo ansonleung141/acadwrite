@@ -61,7 +61,7 @@ def _is_equation_line(line):
 
 def _is_label_line(line):
     s = line.strip()
-    return s.endswith(":") and len(s.split()) <= 8 and not BULLET_RE.match(s)
+    return s.endswith(":") and len(s.split()) <= 4 and not BULLET_RE.match(s)
 
 
 def _ends_terminal(s):
@@ -87,36 +87,59 @@ def _looks_like_heading(s):
     return upper_start >= max(1, int(0.6 * len(letters))) or s.upper() == s
 
 
-def _units(text):
-    """Prose units: blank-line blocks with tables, captions, equation lines,
-    labels and headings removed; each bullet line is its own unit."""
+def _unit_blocks(text):
+    """(unit_text, first_source_line) for every prose unit."""
+    lines = text.splitlines()
+    blocks, cur, start = [], [], None
+    for idx, line in enumerate(lines, 1):
+        if line.strip():
+            if not cur:
+                start = idx
+            cur.append(line.rstrip())
+        elif cur:
+            blocks.append((start, cur))
+            cur = []
+    if cur:
+        blocks.append((start, cur))
+
     units = []
-    for block in re.split(r"\n\s*\n", text):
-        lines = [l.rstrip() for l in block.split("\n") if l.strip()]
-        if not lines:
+    for start, raw in blocks:
+        numbered = [(start + i, l) for i, l in enumerate(raw) if l.strip()]
+        if any(_is_table_line(l) for _, l in numbered):
+            numbered = [(n, l) for n, l in numbered
+                        if not _is_table_line(l) and not CAPTION_RE.match(l)]
+        numbered = [(n, l) for n, l in numbered if not l.lstrip().startswith("#")]
+        numbered = [(n, l) for n, l in numbered if not _is_equation_line(l)]
+        numbered = [(n, l) for n, l in numbered
+                    if not (CAPTION_RE.match(l) and len(l.split()) <= 12)]
+        numbered = [(n, l) for n, l in numbered if not _is_label_line(l)]
+        if not numbered:
             continue
-        if any(_is_table_line(l) for l in lines):
-            lines = [l for l in lines if not _is_table_line(l) and not CAPTION_RE.match(l)]
-        lines = [l for l in lines if not l.lstrip().startswith("#")]
-        lines = [l for l in lines if not _is_equation_line(l)]
-        lines = [l for l in lines if not (CAPTION_RE.match(l) and len(l.split()) <= 12)]
-        lines = [l for l in lines if not _is_label_line(l)]
-        if not lines:
-            continue
-        joined = " ".join(l.strip() for l in lines)
-        if _looks_like_heading(joined) and not BULLET_RE.match(lines[0]):
+        joined = " ".join(l.strip() for _, l in numbered)
+        if _looks_like_heading(joined) and not BULLET_RE.match(numbered[0][1]):
             continue                                   # a heading
-        current = []
-        for line in lines:
+        current, cur_line = [], None
+        for n, line in numbered:
             if BULLET_RE.match(line):
                 if current:
-                    units.append(" ".join(current))
-                current = [line.strip()]
+                    units.append((" ".join(current), cur_line))
+                current, cur_line = [line.strip()], n
             else:
+                if not current:
+                    cur_line = n
                 current.append(line.strip())
         if current:
-            units.append(" ".join(current))
-    return [re.sub(r"\s+", " ", u).strip() for u in units if u.strip()]
+            units.append((" ".join(current), cur_line))
+    return [(re.sub(r"\s+", " ", u).strip(), n) for u, n in units if u.strip()]
+
+
+def prose_units(text):
+    """[(prose unit, first source line)] — the view prose metrics use."""
+    return _unit_blocks(text)
+
+
+def _units(text):
+    return [u for u, _ in _unit_blocks(text)]
 
 
 def prose_text(text):

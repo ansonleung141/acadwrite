@@ -104,3 +104,18 @@ def test_malformed_ledger_is_a_project_error(tmp_path):
     out = subprocess.run([sys.executable, "-m", "acadwrite.cli", "citecheck",
                           str(tmp_path), "--offline"], cwd=ROOT, capture_output=True, text=True)
     assert out.returncode == 3 and "Traceback" not in out.stderr
+
+
+def test_citecheck_json_error_is_machine_readable(tmp_path):
+    (tmp_path / "claims.json").write_text("{not json", encoding="utf-8")
+    out = subprocess.run([sys.executable, "-m", "acadwrite.cli", "citecheck",
+                          str(tmp_path), "--offline", "--json"],
+                         cwd=ROOT, capture_output=True, text=True)
+    payload = json.loads(out.stdout)
+    assert payload["findings"] is None and payload["exit_code"] == 3 and payload["error"]
+
+
+def test_doi_with_html_angle_and_embedded_prefix():
+    assert CC.clean_doi("10.1000/abc&amp;def") == "10.1000/abc&def"
+    assert CC.clean_doi("<10.1000/abc>") == "10.1000/abc"
+    assert CC.clean_doi("(see doi:10.1000/abc)") == "10.1000/abc"

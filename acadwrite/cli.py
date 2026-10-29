@@ -137,7 +137,11 @@ def cmd_humanize(a):
 
 def cmd_qa(a):
     text = _read(a.file)
-    result = qa.evaluate(text, genre=a.genre, section=a.section)
+    try:
+        result = qa.evaluate(text, genre=a.genre, section=a.section)
+    except ValueError as exc:
+        sys.stderr.write("acadwrite: error: %s\n" % exc)
+        sys.exit(2)
     if a.json:
         print(json.dumps(result, indent=2, default=str))
     else:
@@ -163,7 +167,10 @@ def cmd_citecheck(a):
     try:
         findings = citecheck.check_project(a.project, online=online)
     except citecheck.ProjectError as exc:
-        sys.stderr.write("citecheck: %s\n" % exc)
+        if a.json:
+            print(json.dumps({"findings": None, "error": str(exc), "exit_code": 3}, indent=2))
+        else:
+            sys.stderr.write("citecheck: %s\n" % exc)
         sys.exit(3)
     code = citecheck.exit_code(findings)
     if a.json:
