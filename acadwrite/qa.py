@@ -176,7 +176,8 @@ def render(result):
     print()
     print("-- AI-style indicators --")
     d = result["detect"]
-    print("  Composite score: %s / 100 -> %s" % (d["score"], str(d["band"]).upper()))
+    score = "n/a" if d["score"] is None else "%s / 100" % d["score"]
+    print("  Stylistic AI-likeness: %s -> %s" % (score, str(d["band"]).upper()))
     if d.get("min_length_note"):
         print("  " + d["min_length_note"])
     for reason in d["reasons"]:

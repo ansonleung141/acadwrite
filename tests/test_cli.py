@@ -94,3 +94,20 @@ def test_short_file_does_not_issue_register_fails(tmp_path):
     register = [r for r in payload["rows"] if r["section"] in
                 ("Academic register", "Lexical diversity", "Cohesion")]
     assert all(r["status"] in ("n/a", "PASS", "WARN") for r in register)
+
+
+def test_version_is_2():
+    assert "2.0.0" in run("--version").stdout
+
+
+def test_new_scaffolds_a_citecheckable_project(tmp_path):
+    out = run("new", "Probe", "--type", "lab", "--dir", str(tmp_path / "p"))
+    assert out.returncode == 0
+    check = run("citecheck", str(tmp_path / "p"), "--offline")
+    assert check.returncode in (0, 1)
+
+
+def test_qa_genre_and_section_flags():
+    path = os.path.join(ROOT, "samples", "sample_abstract.txt")
+    assert run("qa", path, "--section", "abstract").returncode == 0
+    assert run("qa", path, "--genre", "lab").returncode in (0, 1)

@@ -61,11 +61,11 @@ RESEARCH_TMPL = """# Research notes
 
 Source grid — one block per source. Every fact the draft uses must trace here.
 
-## [cite key, e.g. smith2024]
+## S1 Author (Year)
 - Full citation: (IEEE/APA/Harvard per project style)
 - Type / where found:
 - Key claims:
-- Quotes (with page/§):
+- Quotes (with page/§): "the exact words from the S1 block" (p. 1)
 - Relevance to which section:
 - My notes:
 """
@@ -96,6 +96,17 @@ deadline: null
 
 REFERENCES_TMPL = "# References\n\n(Collect here; renumber for IEEE at the end)\n"
 
+CLAIMS_TMPL = """{
+ "sources": [
+  {"id": "S1", "citation": "Author, A. (Year). Title. Journal, vol(issue), pages.", "doi": ""}
+ ],
+ "claims": [
+  {"id": "C1", "text": "One factual claim the draft will make.", "source_ids": ["S1"],
+   "quote": "the exact words from the S1 block"}
+ ]
+}
+"""
+
 
 def create(title, dtype="essay", cite="ieee", outdir=None):
     slug = "".join(c if c.isalnum() else "-" for c in title.lower()).strip("-")[:60]
@@ -107,6 +118,7 @@ def create(title, dtype="essay", cite="ieee", outdir=None):
         "02-outline.md": OUTLINE_TMPL,
         "project.yaml": PROJECT_YAML.format(title=title, dtype=dtype, cite=cite),
         "references.md": REFERENCES_TMPL,
+        "claims.json": CLAIMS_TMPL,
     }
     for name in SECTION_FILES[dtype]:
         files[os.path.join("draft", name)] = "# %s\n\n%s\n\n" % (

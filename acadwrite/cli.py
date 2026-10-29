@@ -98,7 +98,8 @@ def cmd_detect(a):
         print(json.dumps(result, indent=2, default=str))
     else:
         print("== AI-style indicators ==")
-        print("  Composite score: %s / 100  ->  band: %s" % (result["score"], result["band"].upper()))
+        score = "n/a" if result["score"] is None else "%s / 100" % result["score"]
+        print("  Stylistic AI-likeness: %s  ->  band: %s" % (score, result["band"].upper()))
         if result["min_length_note"]:
             print("  " + result["min_length_note"])
         if result["reasons"]:

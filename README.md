@@ -29,11 +29,19 @@ bin/acadwrite         launcher (symlinked to ~/.local/bin/acadwrite)
 
 ```
 acadwrite new "Title" --type essay|report|lab --cite ieee|apa|harvard
-acadwrite metrics file.txt [--json]
-acadwrite detect  file.txt [--json]
-acadwrite humanize file.txt [--apply] [-o out.txt]
-acadwrite qa      file.txt [--json]      # exit 0 pass / 1 warn / 2 fail
+acadwrite qa FILE [--genre essay|report|lab] [--section abstract|intro|methods|results|discussion|conclusion] [--json]
+                                  # exit 0 pass / 1 warn / 2 fail / 3 insufficient text
+acadwrite detect FILE [--json]    # stylistic AI-likeness (revision signal only)
+acadwrite humanize FILE [--apply] [-o OUT]
+acadwrite guard BEFORE AFTER      # exit 0 clean / 2 a protected span changed or the text degraded
+acadwrite citecheck PROJECT [--offline] [--json]
+acadwrite bench stats|bands|alarm CORPUS [OUT]
+acadwrite metrics FILE [--json]
 ```
+
+Every FILE may be .txt, .md or .docx. Bands live in data/bands.json (seed
+values from published norms; see research/05). Tests:
+`~/.hermes/bin/uvx pytest tests/ -q`.
 
 ## The workflow
 
