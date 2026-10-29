@@ -1,7 +1,7 @@
 ---
 name: academic-writing
 description: "Use when writing or checking academic essays/reports/labs."
-version: 2.0.2
+version: 2.1.0
 author: Hermes Agent (built for Anson)
 license: MIT
 metadata:
@@ -171,11 +171,23 @@ can defend out loud.
 - If `acadwrite` answers like older code, check `type -a acadwrite`: a copy
   earlier on PATH shadows the launcher. Confirm with
   `python3 -m acadwrite.cli --version` run from the repo.
+- Editing detect.py or guard.py? The suite pins formatting invariance (added
+  tables, hard wraps and bullet lists must not move the detector score) and
+  both directions of guard canonicalisation (50 %/50% clean, 45%/45 caught;
+  2020a/2020b distinct; decimal comma handled). Keep those tests when you
+  change the prose view or span matching — each caught a silent regression
+  that ordinary fixtures missed.
+- Detector features must be computed on `prose_units()` (the metrics view)
+  and mapped back to file lines; never count hits in raw text and divide by
+  prose words.
 - Recalibration: collect ≥30 human documents per cell into a corpus
   (layout in acadwrite/bench.py), run `acadwrite bench alarm CORPUS` and
   `acadwrite bench bands CORPUS OUT`, review the candidates with Anson,
   then edit data/bands.json and the frozen contract in tests/test_bands.py
-  together.
+  together. Corpus statistics from the 2026-10-29 open-corpus review are in
+  data/calibration-reference.json and calibration/REPORT-2026-10-29.md —
+  reference only, never gate edges. WARN edges are seed values; the one
+  hard FAIL edge (mean sentence length) is a gross-deviation guard at 40.
 
 ## References
 - references/prompts.md — prompt library (T01–T20); PIN v2 at the top

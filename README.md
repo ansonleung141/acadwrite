@@ -74,6 +74,14 @@ phrases.json). All sources cited inline in those files.
 
 ## Changelog
 
+**2.1.0** — first open-corpus calibration review (calibration/REPORT-2026-10-29.md).
+The corpus (Europe PMC OA journal prose + PERSUADE 2.0 essays) is not the
+target genre, so WARN edges were left unchanged and its percentiles were
+recorded as reference data only (data/calibration-reference.json). The one
+enabled hard-FAIL edge, mean sentence length, was widened from 26.7 to 40.0
+because genuine academic sections exceeded it routinely; 40 remains a
+gross-deviation guard. Detector flagged 0/100 genuine documents as high.
+
 **2.0.2** — second review round. Guard: the % unit is captured again, APA
 2020a/2020b suffixes are distinct, unspaced [1,2] merges and [3-5] ranges
 are canonical, decimal commas are not thousands separators, and digits

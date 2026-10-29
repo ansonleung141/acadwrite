@@ -37,7 +37,7 @@
     ],
     "fail": [
      13.9,
-     26.7
+     40.0
     ],
     "fail_enabled": true,
     "report_only": false,
@@ -129,7 +129,7 @@
     ],
     "fail": [
      10.0,
-     37.1
+     45.0
     ],
     "source": "Yeung et al. 2018 abstracts 23.56 +/- 5.83"
    },
@@ -170,5 +170,11 @@
   "conclusion": {
    "inherits": "essay_fulltext"
   }
+ },
+ "calibration": {
+  "reviewed": "2026-10-29",
+  "reference": "data/calibration-reference.json",
+  "report": "calibration/REPORT-2026-10-29.md",
+  "decision": "WARN edges unchanged: the open corpus is published journal prose, not undergraduate coursework, so it cannot set the target register. The only enabled hard-FAIL edge (mean sentence length) was widened from 26.7 to 40.0 because genuine academic sections exceed 26.7 routinely; 40 remains a gross-deviation guard."
  }
 }

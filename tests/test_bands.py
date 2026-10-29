@@ -20,7 +20,7 @@ SCORED = ["readability_fre", "sentence_mean", "sentence_sd", "register_hedges",
 # updating this table is a recalibration and must be done on purpose.
 EXPECTED_ESSAY = {
     "readability_fre": ([18.0, 46.2], [12.2, 52.0], False),
-    "sentence_mean": ([15.8, 24.8], [13.9, 26.7], True),
+    "sentence_mean": ([15.8, 24.8], [13.9, 40.0], True),
     "sentence_sd": ([6.0, 16.0], None, False),
     "register_hedges": ([0.0, 35.0], None, False),
     "register_nominalization": ([30.0, 180.0], None, False),
@@ -246,3 +246,23 @@ def test_circular_inherits_is_a_clean_cli_error(tmp_path):
                          cwd=ROOT, capture_output=True, text=True,
                          env={**os.environ, "ACADWRITE_BANDS": str(path)})
     assert out.returncode == 2 and "Traceback" not in out.stderr
+
+
+# ------------------------------------------------------------ calibration data
+def test_calibration_reference_is_wellformed():
+    path = os.path.join(ROOT, "data", "calibration-reference.json")
+    data = json.load(open(path, encoding="utf-8"))
+    assert data["cells"] and data["note"]
+    for cell in data["cells"].values():
+        assert "n_docs" in cell and "constructs" in cell
+        assert set(cell["constructs"]) <= {"fre", "asl", "sentence_sd",
+                                           "hedges_per_1000", "nomz_per_1000",
+                                           "transitions_pct"}
+
+
+def test_sentence_mean_fail_edge_is_gross_deviation_only():
+    b = bands()
+    for name in b["cells"]:
+        spec = qa.resolve_cell(b, name)["sentence_mean"]
+        if spec.get("fail_enabled"):
+            assert spec["fail"][1] >= 40.0, name

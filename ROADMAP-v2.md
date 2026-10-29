@@ -10,11 +10,14 @@ of this already exists at `tests/` (229 passed / 42 xfailed defects / 7 skipped,
 verified 2026-10-28 via `uvx pytest tests/`).
 
 **Shipped (2026-10-29):** v2.0.0 built by executing tasks/TASK-01..07, then
-v2.0.1 and v2.0.2 from two independent review rounds — 359 passed / 6
-skipped, tags v2.0.0, v2.0.1 and v2.0.2. Remaining Anson-only work: corpus
-collection (≥30 human documents per cell), candidate-band review and
-tightening, voice calibration from his own writing, and the first real
-end-to-end coursework run.
+v2.0.1, v2.0.2 (two independent review rounds) and v2.1.0 (first open-corpus
+calibration review) — 362 tests, tags v2.0.0 … v2.1.0. The calibration corpus
+(Europe PMC OA journal prose + PERSUADE 2.0) was not the target genre, so WARN
+edges were left unchanged and its statistics recorded as reference data; the
+mean-sentence-length hard-FAIL edge was widened to 40 as a gross-deviation
+guard. Remaining Anson-only work: an **undergraduate coursework corpus** (≥30
+documents per cell) to set WARN edges properly, voice calibration from his own
+writing, and the first real end-to-end coursework run.
 
 ---
 
