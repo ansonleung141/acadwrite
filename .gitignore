@@ -1,4 +1,4 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-tests/data/.crossref_cache/
+data/.crossref_cache/

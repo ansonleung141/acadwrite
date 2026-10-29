@@ -1,0 +1,182 @@
+"""Citation and source checks for an acadwrite project directory.
+
+Input: PROJECT/claims.json (the claim ledger) and PROJECT/01-research-notes.md
+(the locked sources). Optional: PROJECT/draft/*.md for the similarity check.
+
+  acadwrite citecheck PROJECT [--offline] [--json]
+
+Checks (each finding: check, level fail|warn, id, detail):
+  uncited_claim       fail  a claim with no source_ids
+  unknown_source      fail  a claim cites an id that is not in sources
+  unused_source       warn  a source no claim cites
+  missing_quote       warn  a claim without a supporting quote
+  quote_not_in_notes  fail  the quote does not appear in the source's notes block
+  doi_unresolved      fail  Crossref has no record for the DOI (online only)
+  doi_mismatch        fail  Crossref title shares < 50% of words with the citation
+  verbatim_run        warn  8+ consecutive words of the draft copied from the notes
+Exit: 0 clean, 1 warnings only, 2 any fail, 3 no claims.json in PROJECT.
+"""
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+
+from . import ROOT
+
+CROSSREF = "https://api.crossref.org/works/"
+USER_AGENT = "acadwrite-citecheck/2.0 (mailto:local@example.invalid)"
+CACHE_DIR = os.path.join(ROOT, "data", ".crossref_cache")
+RUN_WORDS = 8
+_last_call = [0.0]
+
+
+def _words(text):
+    return re.findall(r"[a-z0-9']+", text.lower())
+
+
+def notes_blocks(notes):
+    """Map source id -> text of its '## <ID> ...' block in the research notes."""
+    blocks, current, buf = {}, None, []
+    for line in notes.splitlines():
+        m = re.match(r"^##\s+\[?([A-Za-z0-9_-]+)\]?", line)
+        if m:
+            if current:
+                blocks[current] = "\n".join(buf)
+            current, buf = m.group(1), []
+        elif current:
+            buf.append(line)
+    if current:
+        blocks[current] = "\n".join(buf)
+    return blocks
+
+
+def crossref_title(doi, fetch=True):
+    """Return (status, title) where status is 'ok', 'missing' or 'error'."""
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    path = os.path.join(CACHE_DIR, hashlib.sha256(doi.lower().encode()).hexdigest() + ".json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            cached = json.load(f)
+        return cached["status"], cached["title"]
+    if not fetch:
+        return "error", None
+    wait = 1.0 - (time.time() - _last_call[0])
+    if wait > 0:
+        time.sleep(wait)
+    _last_call[0] = time.time()
+    req = urllib.request.Request(CROSSREF + doi, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            title = (json.load(resp)["message"].get("title") or [""])[0]
+        status = "ok"
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            return "error", None
+        status, title = "missing", None
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return "error", None
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"doi": doi, "status": status, "title": title}, f)
+    return status, title
+
+
+def title_overlap(a, b):
+    wa = {w for w in _words(a) if len(w) > 3}
+    wb = {w for w in _words(b) if len(w) > 3}
+    return len(wa & wb) / max(1, min(len(wa), len(wb)))
+
+
+def verbatim_runs(draft, source, n=RUN_WORDS):
+    """Distinct n-word sequences that appear in both texts."""
+    d, s = _words(draft), _words(source)
+    grams = {tuple(s[i:i + n]) for i in range(len(s) - n + 1)}
+    out, i = [], 0
+    while i <= len(d) - n:
+        if tuple(d[i:i + n]) in grams:
+            j = i + n
+            while j < len(d) and tuple(d[j - n + 1:j + 1]) in grams:
+                j += 1
+            out.append(" ".join(d[i:j]))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def check(ledger, notes, drafts=(), online=False):
+    findings = []
+    sources = {s["id"]: s for s in ledger.get("sources", [])}
+    blocks = notes_blocks(notes)
+    cited = set()
+    for c in ledger.get("claims", []):
+        ids = c.get("source_ids") or []
+        cited.update(ids)
+        if not ids:
+            findings.append({"check": "uncited_claim", "level": "fail", "id": c["id"],
+                             "detail": c.get("text", "")[:80]})
+        for sid in ids:
+            if sid not in sources:
+                findings.append({"check": "unknown_source", "level": "fail", "id": c["id"],
+                                 "detail": "cites %s, which is not in sources" % sid})
+        quote = (c.get("quote") or "").strip()
+        if not quote:
+            findings.append({"check": "missing_quote", "level": "warn", "id": c["id"],
+                             "detail": "no supporting quote"})
+        elif ids and not any(" ".join(_words(quote)) in " ".join(_words(blocks.get(sid, "")))
+                             for sid in ids):
+            findings.append({"check": "quote_not_in_notes", "level": "fail", "id": c["id"],
+                             "detail": "quote %r not found in the notes of %s" % (quote[:50], ids)})
+    for sid in sources:
+        if sid not in cited:
+            findings.append({"check": "unused_source", "level": "warn", "id": sid,
+                             "detail": "no claim cites this source"})
+    if online:
+        for sid, s in sources.items():
+            doi = (s.get("doi") or "").strip()
+            if not doi:
+                continue
+            status, title = crossref_title(doi)
+            if status == "missing":
+                findings.append({"check": "doi_unresolved", "level": "fail", "id": sid,
+                                 "detail": "Crossref has no record of %s" % doi})
+            elif status == "ok" and title_overlap(title, s.get("citation", "")) < 0.5:
+                findings.append({"check": "doi_mismatch", "level": "fail", "id": sid,
+                                 "detail": "Crossref title %r does not match the citation" % title[:60]})
+            elif status == "error":
+                findings.append({"check": "doi_unchecked", "level": "warn", "id": sid,
+                                 "detail": "Crossref unreachable; re-run online"})
+    all_notes = "\n".join(blocks.values())
+    for name, text in drafts:
+        for run in verbatim_runs(text, all_notes):
+            findings.append({"check": "verbatim_run", "level": "warn", "id": name,
+                             "detail": "copied from notes: %r" % run[:90]})
+    return findings
+
+
+def check_project(path, online=False):
+    claims = os.path.join(path, "claims.json")
+    if not os.path.isfile(claims):
+        return None
+    with open(claims, encoding="utf-8") as f:
+        ledger = json.load(f)
+    notes_path = os.path.join(path, "01-research-notes.md")
+    notes = open(notes_path, encoding="utf-8").read() if os.path.isfile(notes_path) else ""
+    drafts = []
+    draft_dir = os.path.join(path, "draft")
+    if os.path.isdir(draft_dir):
+        for name in sorted(os.listdir(draft_dir)):
+            if name.endswith(".md"):
+                with open(os.path.join(draft_dir, name), encoding="utf-8") as f:
+                    drafts.append((name, f.read()))
+    return check(ledger, notes, drafts, online=online)
+
+
+def exit_code(findings):
+    if findings is None:
+        return 3
+    if any(f["level"] == "fail" for f in findings):
+        return 2
+    return 1 if findings else 0

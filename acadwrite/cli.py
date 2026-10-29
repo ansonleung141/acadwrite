@@ -15,18 +15,21 @@ import argparse
 import json
 import os
 import sys
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from acadwrite import DATA_DIR, __version__
-from acadwrite import detect, guard, humanize, metrics, qa, scaffold
+from acadwrite import citecheck, detect, docx, guard, humanize, metrics, qa, scaffold
 
 
 def _read(path):
-    """Read a UTF-8 text file; bad input exits 2 with a one-line message."""
+    """Read a UTF-8 text file or a .docx; bad input exits 2 with a one-line message."""
     try:
+        if docx.is_docx(path):
+            return docx.read_text(path)
         with open(path, encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
@@ -35,6 +38,8 @@ def _read(path):
         sys.stderr.write("acadwrite: error: is a directory, not a file: %s\n" % path)
     except UnicodeDecodeError:
         sys.stderr.write("acadwrite: error: file is not valid UTF-8 text: %s\n" % path)
+    except (zipfile.BadZipFile, KeyError):
+        sys.stderr.write("acadwrite: error: not a readable .docx file: %s\n" % path)
     sys.exit(2)
 
 
@@ -147,6 +152,23 @@ def cmd_guard(a):
     sys.exit(0 if result["clean"] else 2)
 
 
+def cmd_citecheck(a):
+    online = not a.offline and os.environ.get("ACADWRITE_OFFLINE") != "1"
+    findings = citecheck.check_project(a.project, online=online)
+    code = citecheck.exit_code(findings)
+    if a.json:
+        print(json.dumps({"findings": findings, "exit_code": code}, indent=2))
+    elif findings is None:
+        print("citecheck: no claims.json in %s" % a.project)
+    else:
+        print("== Citation check (%s) ==" % ("online" if online else "offline"))
+        for f in findings:
+            print("  %-4s  %-18s %-6s %s" % (f["level"].upper(), f["check"], f["id"], f["detail"]))
+        if not findings:
+            print("  CLEAN: every claim cited, quoted and traceable.")
+    sys.exit(code)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="acadwrite",
@@ -183,6 +205,12 @@ def main(argv=None):
     p_g.add_argument("after")
     p_g.add_argument("--json", action="store_true")
     p_g.set_defaults(fn=cmd_guard)
+
+    p_c = sub.add_parser("citecheck", help="claim ledger + DOI + copied-text checks")
+    p_c.add_argument("project")
+    p_c.add_argument("--offline", action="store_true")
+    p_c.add_argument("--json", action="store_true")
+    p_c.set_defaults(fn=cmd_citecheck)
 
     a = parser.parse_args(argv)
     a.fn(a)
