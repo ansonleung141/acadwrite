@@ -32,6 +32,11 @@ def naive_mtld(tokens, threshold=0.72, min_factor=10):
     return len(tokens) / factors if factors > 0 else float(len(tokens))
 
 
+def naive_mtld_bidirectional(tokens):
+    """Published MTLD (McCarthy & Jarvis 2010): mean of forward and reversed passes."""
+    return (naive_mtld(tokens) + naive_mtld(list(reversed(tokens)))) / 2
+
+
 def naive_hdd(tokens, sample=42):
     n = len(tokens)
     if n <= sample:
@@ -70,24 +75,14 @@ def test_mtld_all_unique_returns_length():
     assert M.mtld(tokens) == 120.0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="end-of-text handling closes the last factor early: 200 identical tokens "
-           "must give 20 factors -> MTLD 10.0, implementation returns 9.003",
-)
 def test_mtld_one_type_repeated_is_exactly_ten():
     assert M.mtld(["x"] * 200) == pytest.approx(10.0, abs=1e-9)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="systematic low bias (1.9-15.9% on our samples): final-token partial credit "
-           "replaces a completed factor, so MTLD depends on where the text ends",
-)
 @pytest.mark.parametrize("name", ["sample_abstract", "sample_academic", "test_converged"])
 def test_mtld_matches_published_algorithm(sample_text, name):
     tokens = M.tokenize(sample_text(name))
-    assert M.mtld(tokens) == pytest.approx(naive_mtld(tokens), rel=0.01)
+    assert M.mtld(tokens) == pytest.approx(naive_mtld_bidirectional(tokens), abs=1e-9)
 
 
 def test_mtld_is_positive_and_finite(sample):

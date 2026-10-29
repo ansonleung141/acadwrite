@@ -17,32 +17,156 @@ from collections import Counter
 
 # ---------------------------------------------------------------- tokenising
 WORD_RE = re.compile(r"[A-Za-z]+(?:['\u2019-][A-Za-z]+)*")
-SENT_SPLIT = re.compile(r"(?<=[.!?])[\"')\]]*\s+")
 
-ABBREV = {"e.g.", "i.e.", "et al.", "cf.", "vs.", "Fig.", "fig.", "Eq.", "eq.",
-          "etc.", "Dr.", "Prof.", "No.", "approx.", "resp.", "p.", "pp."}
+# Abbreviations whose final period never ends a sentence.
+_ABBR_ALWAYS = ["e.g.", "i.e.", "et al.", "cf.", "vs.", "viz.", "approx.", "resp.",
+                "dr.", "prof.", "mr.", "mrs.", "ms.", "st.", "jr.", "sr.", "esp."]
+# Abbreviations that only count as abbreviations when a number follows
+# ("Fig. 3", "p. 4", "No. 2"); "set up." or "the answer is no." still end a sentence.
+_ABBR_BEFORE_NUMBER = ["figs.", "fig.", "eqs.", "eq.", "nos.", "no.", "pp.", "p.",
+                       "refs.", "ref.", "sec.", "ch.", "vol.", "tab."]
+ABBREV = set(_ABBR_ALWAYS + _ABBR_BEFORE_NUMBER)
+
+
+def _abbr_alt(items):
+    return "|".join(re.escape(a) for a in sorted(items, key=len, reverse=True))
+
+
+ABBR_ALWAYS_RE = re.compile(r"(?<![A-Za-z])(?:%s)" % _abbr_alt(_ABBR_ALWAYS), re.I)
+ABBR_NUMBER_RE = re.compile(r"(?<![A-Za-z])(?:%s)(?=\s*\(?\d)" % _abbr_alt(_ABBR_BEFORE_NUMBER), re.I)
+PLACEHOLDER = "\x00"            # stands in for a protected period while scanning
+TERMINALS = ".!?\u2026"
+CLOSERS = "\"'\u201d\u2019)]}\u00bb"
+SENTENCE_OPENERS = "\"'\u201c\u2018([{"
+INITIAL_LEADS = {"and", "&", "by", "with", "from", "of"}
+
+BULLET_RE = re.compile(r"^\s*(?:[-*\u2022\u25aa\u2013]|\d{1,2}[.)])\s+")
+CAPTION_RE = re.compile(r"^\s*(?:table|figure|fig\.|scheme|listing)\s*\d+[.:]", re.I)
+EQUATION_CHARS = "=\u2248\u2264\u2265"
 
 
 def tokenize(text):
     return [w.lower() for w in WORD_RE.findall(text)]
 
 
+def _is_table_line(line):
+    return line.count("|") >= 2 or line.count("\t") >= 2
+
+
+def _is_equation_line(line):
+    return (any(c in line for c in EQUATION_CHARS)
+            and len(re.findall(r"[A-Za-z]{3,}", line)) <= 2)
+
+
+def _is_label_line(line):
+    s = line.strip()
+    return s.endswith(":") and len(s.split()) <= 8 and not BULLET_RE.match(s)
+
+
+def _ends_terminal(s):
+    s = s.rstrip().rstrip(CLOSERS)
+    return bool(s) and s[-1] in TERMINALS + ":;"
+
+
+def _units(text):
+    """Prose units: blank-line blocks with tables, captions, equation lines,
+    labels and headings removed; each bullet line is its own unit."""
+    units = []
+    for block in re.split(r"\n\s*\n", text):
+        lines = [l.rstrip() for l in block.split("\n") if l.strip()]
+        if not lines:
+            continue
+        if any(_is_table_line(l) for l in lines):
+            lines = [l for l in lines if not _is_table_line(l) and not CAPTION_RE.match(l)]
+        lines = [l for l in lines if not _is_equation_line(l)]
+        lines = [l for l in lines if not (CAPTION_RE.match(l) and len(l.split()) <= 12)]
+        lines = [l for l in lines if not _is_label_line(l)]
+        if not lines:
+            continue
+        joined = " ".join(l.strip() for l in lines)
+        if (len(joined.split()) <= 8 and not _ends_terminal(joined)
+                and not BULLET_RE.match(lines[0])):
+            continue                                   # a heading
+        current = []
+        for line in lines:
+            if BULLET_RE.match(line):
+                if current:
+                    units.append(" ".join(current))
+                current = [line.strip()]
+            else:
+                current.append(line.strip())
+        if current:
+            units.append(" ".join(current))
+    return [re.sub(r"\s+", " ", u).strip() for u in units if u.strip()]
+
+
+def prose_text(text):
+    """The text that prose metrics are computed on (one unit per paragraph)."""
+    return "\n\n".join(_units(text))
+
+
+def _protect(unit):
+    def mask(m):
+        return m.group(0).replace(".", PLACEHOLDER)
+    return ABBR_NUMBER_RE.sub(mask, ABBR_ALWAYS_RE.sub(mask, unit))
+
+
+def _is_initial(s, i):
+    """True when s[i] == '.' closes a personal initial ('J. Smith', 'Lee, K.')."""
+    if i < 1 or not ("A" <= s[i - 1] <= "Z"):
+        return False
+    if i >= 2 and not (s[i - 2].isspace() or s[i - 2] in "(,"):
+        return False
+    k = i - 2
+    while k >= 0 and s[k].isspace():
+        k -= 1
+    if k < 0 or s[k] in ",(":
+        return True
+    if s[k] in "." + PLACEHOLDER and k >= 1 and "A" <= s[k - 1] <= "Z" \
+            and (k < 2 or s[k - 2].isspace()):
+        return True
+    prev = re.search(r"([A-Za-z&]+)\W*$", s[:k + 1])
+    return bool(prev and prev.group(1).lower() in INITIAL_LEADS)
+
+
+def _split_unit(u):
+    out, start, depth, open_at, i, n = [], 0, 0, -1, 0, len(u)
+    while i < n:
+        ch = u[i]
+        if ch in "([{":
+            if depth == 0:
+                open_at = i
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        if depth and i - open_at > 200:          # unbalanced bracket: give up on it
+            depth = 0
+        if ch in TERMINALS and depth == 0:
+            j = i + 1
+            while j < n and u[j] in CLOSERS:
+                j += 1
+            k = j
+            while k < n and u[k] == " ":
+                k += 1
+            if k < n and k > j and (u[k].isupper() or u[k].isdigit()
+                                    or u[k] in SENTENCE_OPENERS) \
+                    and not (ch == "." and _is_initial(u, i)):
+                out.append(u[start:j])
+                start = i = k
+                continue
+        i += 1
+    out.append(u[start:])
+    return out
+
+
 def sentences(text):
-    text = re.sub(r"\s+", " ", text).strip()
-    # protect common abbreviations from the splitter
-    guard = {}
-    for i, ab in enumerate(ABBREV):
-        key = "\x00%d\x00" % i
-        guard[key] = ab
-        text = text.replace(ab, key)
-    parts = [p.strip() for p in SENT_SPLIT.split(text) if p.strip()]
     out = []
-    for p in parts:
-        for k, v in guard.items():
-            p = p.replace(k, v)
-        out.append(p)
-    # a "sentence" must contain at least one word
-    return [s for s in out if WORD_RE.search(s)]
+    for unit in _units(text):
+        for part in _split_unit(_protect(unit)):
+            part = part.replace(PLACEHOLDER, ".").strip()
+            if WORD_RE.search(part):
+                out.append(part)
+    return out
 
 
 # ------------------------------------------------------- syllable heuristic
@@ -152,16 +276,19 @@ def ttr(words):
 
 
 def _mtld_pass(words, threshold=0.72, min_factor=10):
-    factors, start = 0.0, 0
-    for x in range(len(words)):
-        seg = words[start:x + 1]
-        if x + 1 == len(words):
-            if seg:                                   # partial factor credit
-                factors += (1 - ttr(seg)) / (1 - threshold)
-            break
-        if ttr(seg) < threshold and len(seg) >= min_factor:
+    """One directional MTLD pass (McCarthy & Jarvis 2010): a factor closes the
+    moment the running TTR falls below the threshold (min 10 tokens); only the
+    trailing segment that never closed earns partial credit."""
+    factors, start, types = 0.0, 0, set()
+    for i, tok in enumerate(words):
+        types.add(tok)
+        length = i - start + 1
+        if length >= min_factor and len(types) / length < threshold:
             factors += 1
-            start = x + 1
+            start, types = i + 1, set()
+    if start < len(words):
+        tail = words[start:]
+        factors += (1 - len(set(tail)) / len(tail)) / (1 - threshold)
     if factors <= 0:
         return float(len(words))                      # all-unique fallback
     return len(words) / factors
@@ -280,36 +407,48 @@ def transition_stats(text):
 
 
 # --------------------------------------------------------------- register
-HEDGES = set("""may might could would should can possibly probably perhaps likely
+# Hedges: one span per hedge (longest match wins; "may be" counts once).
+HEDGE_WORDS = """may might could would should can possibly probably perhaps likely
 unlikely apparently seemingly generally typically usually often sometimes somewhat
-relatively arguably potentially presumably tentatively provisionally""".split())
+relatively arguably potentially presumably tentatively provisionally plausibly
+approximately roughly nearly almost largely mainly partly""".split()
+HEDGE_VERBS = """suggest suggests suggested suggesting indicate indicates indicated
+indicating appear appears appeared appearing seem seems seemed seeming
+propose proposes proposed estimate estimates estimated assume assumes assumed
+hypothesise hypothesises hypothesised hypothesize hypothesizes hypothesized
+speculate speculates speculated tend tends tended""".split()
 HEDGE_PHRASES = ["it appears", "it seems", "suggests that", "suggest that",
                  "indicates that", "indicate that", "appears to", "seems to",
                  "may be", "might be", "could be", "is likely", "are likely",
                  "tends to", "tend to", "in general", "to some extent",
                  "it is possible", "we suggest", "this suggests", "these results suggest"]
+HEDGES = set(HEDGE_WORDS) | set(HEDGE_VERBS)
+HEDGE_RE = re.compile(r"\b(?:%s)\b" % "|".join(
+    re.escape(p) for p in sorted(HEDGE_PHRASES + sorted(HEDGES), key=len, reverse=True)), re.I)
 MODALS = {"can", "could", "may", "might", "must", "shall", "should", "will", "would"}
 
 
 def hedge_stats(text):
     words = tokenize(text)
-    low = text.lower()
-    n = sum(1 for w in words if w in HEDGES)
-    n += sum(low.count(p) for p in HEDGE_PHRASES)
+    n = len(HEDGE_RE.findall(text))        # non-overlapping, longest alternative first
     return {"hedges": n, "per_1000_words": 1000 * n / max(1, len(words)),
             "modal_pct_of_tokens": 100 * sum(1 for w in words if w in MODALS) / max(1, len(words))}
 
 
-NOM_SUFFIX = ("tion", "sion", "ment", "ness", "ity", "ance", "ence", "ship", "ism",
-              "age", "ery", "ure", "al", "ancy", "ency")
+NOM_SUFFIX = ("tion", "sion", "ment", "ness", "ity", "ance", "ence", "ancy", "ency", "ism")
+AL_NOUNS = {"proposal", "proposals", "arrival", "arrivals", "removal", "removals",
+            "renewal", "refusal", "approval", "approvals", "survival", "retrieval",
+            "disposal", "denial", "denials", "trial", "trials", "withdrawal",
+            "dismissal", "rehearsal", "appraisal", "appraisals", "rebuttal"}
 
 
 def nominalization_stats(text):
+    """One definition: noun suffixes plus a closed list of -al nouns.
+    -al adjectives (general, critical, material) are never counted."""
     words = tokenize(text)
-    n = sum(1 for w in words if len(w) > 5 and w.endswith(NOM_SUFFIX))
-    long_n = sum(1 for w in words if len(w) > 5 and w.endswith(("tion", "sion", "ment", "ity", "ness", "ance", "ence")))
-    return {"nominalizations": n, "per_1000_words": 1000 * n / max(1, len(words)),
-            "strict_per_1000_words": 1000 * long_n / max(1, len(words))}
+    n = sum(1 for w in words if (len(w) > 5 and w.endswith(NOM_SUFFIX)) or w in AL_NOUNS)
+    per = 1000 * n / max(1, len(words))
+    return {"nominalizations": n, "per_1000_words": per, "strict_per_1000_words": per}
 
 
 PASSIVE_RE = re.compile(
@@ -349,14 +488,19 @@ def load_freq(path):
 
 
 def family_match(word, heads):
-    """AWL is a family list: match headword or a plausible derivation."""
+    """AWL is a family list: headword, suffix derivation, or a shared 6-letter
+    stem (conclusion~conclude, analysis~analyse, methodological~method)."""
     if word in heads:
         return True
     for suf in ("s", "es", "ed", "d", "ing", "ly", "er", "ers", "est", "ion",
                 "ions", "al", "ity", "ment", "ments", "ness", "ive", "ous",
-                "ize", "ise", "ized", "ised", "ization", "isation", "able", "ible"):
+                "ize", "ise", "ized", "ised", "ization", "isation", "able", "ible",
+                "ological", "ology", "ical"):
         if word.endswith(suf) and word[:-len(suf)] in heads:
             return True
+    if len(word) >= 6:
+        stem = word[:6]
+        return any(len(h) >= 6 and h[:6] == stem for h in heads)
     return False
 
 
@@ -389,14 +533,17 @@ def sentence_stats(text):
 
 
 def analyse(text, awl_path=None, freq_path=None):
-    words = tokenize(text)
-    out = {"readability": readability(text, words), "sentences": sentence_stats(text),
+    """All metrics, computed on the prose view (tables, captions, equation
+    lines, labels and headings removed)."""
+    prose = prose_text(text)
+    words = tokenize(prose)
+    out = {"readability": readability(prose, words), "sentences": sentence_stats(prose),
            "ttr": ttr(words), "mtld": mtld(words), "hdd": hdd(words),
-           "transitions": transition_stats(text), "hedges": hedge_stats(text),
-           "nominalization": nominalization_stats(text), "passive": passive_stats(text)}
-    ov, _ = adjacent_overlap(text)
+           "transitions": transition_stats(prose), "hedges": hedge_stats(prose),
+           "nominalization": nominalization_stats(prose), "passive": passive_stats(prose)}
+    ov, _ = adjacent_overlap(prose)
     out["adjacent_overlap"] = ov
-    out["stem_overlap_share"] = stem_overlap_share(text)
+    out["stem_overlap_share"] = stem_overlap_share(prose)
     if awl_path:
         forms = load_awl(awl_path)
         out["awl"] = awl_coverage_exact(words, forms)

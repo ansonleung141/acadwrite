@@ -25,21 +25,16 @@ CASES = [
     ("doi", "doi:10.1016/j.jbi.2020.103.", 1, None),
     ("semicolon", "It rose; then it fell.", 1, None),
     ("numbered", "1. Heat the sample. 2. Cool it.", 2, None),
-    ("approx_caps", "Approx. 30 mL was added.", 1,
-     "ABBREV matching is case-sensitive: 'Approx.' is not protected"),
-    ("initials", "J. Smith reported this.", 1, "initial+surname is not in ABBREV"),
-    ("quoted", 'He said "Stop." Then he left.', 2, "closing quote defeats the lookbehind split"),
-    ("ellipsis", "Wait... what happened?", 1, "'...' splits twice"),
-    ("parenthetical", "The value (see Fig. 2(a). p. 4) was high.", 1,
-     "splits inside a parenthetical"),
-    ("equation", "Using F = ma. we computed the force.", 1,
-     "equation terminator treated as a sentence end"),
+    ("approx_caps", "Approx. 30 mL was added.", 1, None),
+    ("initials", "J. Smith reported this.", 1, None),
+    ("quoted", 'He said "Stop." Then he left.', 2, None),
+    ("ellipsis", "Wait... what happened?", 1, None),
+    ("parenthetical", "The value (see Fig. 2(a). p. 4) was high.", 1, None),
+    ("equation", "Using F = ma. we computed the force.", 1, None),
     ("bullets_count", "Results:\n- Sample A was heated.\n- Sample B was cooled.", 2, None),
     ("heading_count", "Methods\n\nWe did X.", 1, None),
-    ("word_final_p", "The pump was set up. The valve opened.", 2,
-     "'p.' in ABBREV matches the last letter of any word ending in p (up., group., step.)"),
-    ("table", "Table 1. Measured values.\nSample | Mass (g)\nA | 2.5", 0,
-     "table rows counted as sentences"),
+    ("word_final_p", "The pump was set up. The valve opened.", 2, None),
+    ("table", "Table 1. Measured values.\nSample | Mass (g)\nA | 2.5", 0, None),
 ]
 
 
@@ -56,13 +51,11 @@ def test_sentence_count(cid, text, expected, _reason):
     assert len(M.sentences(text)) == expected
 
 
-@pytest.mark.xfail(strict=True, reason="bullet header 'Results:' is glued to the first bullet")
 def test_bullet_header_is_not_part_of_the_first_sentence():
     sents = M.sentences("Results:\n- Sample A was heated.\n- Sample B was cooled.")
     assert sents[0] == "- Sample A was heated."
 
 
-@pytest.mark.xfail(strict=True, reason="a standalone heading is merged into the following sentence")
 def test_heading_is_not_merged_into_a_body_sentence():
     sents = M.sentences("Methods\n\nWe did X.")
     assert sents == ["We did X."]

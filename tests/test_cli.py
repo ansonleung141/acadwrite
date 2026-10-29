@@ -62,7 +62,6 @@ def test_metrics_json_contains_no_nan_or_infinity():
     json.loads(out.stdout, parse_constant=reject)
 
 
-@pytest.mark.xfail(strict=True, reason="uncaught FileNotFoundError: traceback and undocumented exit 1")
 def test_missing_file_is_a_clean_error():
     out = run("qa", "/nonexistent/file.txt", "--json")
     assert out.returncode == 2
@@ -70,7 +69,6 @@ def test_missing_file_is_a_clean_error():
     assert "not found" in out.stderr.lower()
 
 
-@pytest.mark.xfail(strict=True, reason="uncaught UnicodeDecodeError: traceback and undocumented exit 1")
 def test_non_utf8_file_is_a_clean_error(tmp_path):
     path = tmp_path / "latin1.txt"
     path.write_bytes(b"caf\xe9 measurements were taken.")

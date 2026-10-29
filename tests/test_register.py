@@ -30,9 +30,6 @@ def test_awl_coverage_counts_inflections():
     assert M.awl_coverage_exact(M.tokenize(text), forms)["awl_tokens"] == 4
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="suffix stripping cannot map conclusion->conclude or analysis->analyse; "
-                          "qa.py only works because it passes the 3,085-form list to the exact matcher")
 @pytest.mark.parametrize("word,head", [("conclusion", "conclude"), ("analysis", "analyse"),
                                        ("methodological", "method")])
 def test_family_match_derivations(word, head):
@@ -40,16 +37,10 @@ def test_family_match_derivations(word, head):
 
 
 # ----------------------------------------------------------------- hedges
-@pytest.mark.xfail(strict=True,
-                   reason="double count: 'may' counted as a token and 'may be' as a phrase, so one "
-                          "hedge is scored twice (research note 7.3 flags exactly this)")
 def test_hedge_phrase_does_not_double_count():
     assert M.hedge_stats("This may be true.")["hedges"] == 1
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="epistemic verbs matched only inside fixed phrases; bare "
-                          "'indicate/suggest/appear/estimate' are invisible")
 def test_bare_epistemic_verbs_are_hedges():
     assert M.hedge_stats("The data indicate a trend.")["hedges"] >= 1
 
@@ -65,8 +56,6 @@ def test_nominalization_strict_is_subset_of_wide(sample_text):
         assert stats["strict_per_1000_words"] <= stats["per_1000_words"] + 1e-9
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="-al suffix counts adjectives (general, material, critical) as nominalizations")
 def test_adjectives_are_not_nominalizations():
     assert M.nominalization_stats("The general material was critical.")["nominalizations"] == 0
 

@@ -25,8 +25,17 @@ from acadwrite import detect, humanize, metrics, qa, scaffold
 
 
 def _read(path):
-    with open(path, encoding="utf-8") as f:
-        return f.read()
+    """Read a UTF-8 text file; bad input exits 2 with a one-line message."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        sys.stderr.write("acadwrite: error: file not found: %s\n" % path)
+    except IsADirectoryError:
+        sys.stderr.write("acadwrite: error: is a directory, not a file: %s\n" % path)
+    except UnicodeDecodeError:
+        sys.stderr.write("acadwrite: error: file is not valid UTF-8 text: %s\n" % path)
+    sys.exit(2)
 
 
 def _print_metrics(result):
