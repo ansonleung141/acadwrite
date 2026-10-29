@@ -126,7 +126,7 @@ def cmd_humanize(a):
 
 def cmd_qa(a):
     text = _read(a.file)
-    result = qa.evaluate(text)
+    result = qa.evaluate(text, genre=a.genre, section=a.section)
     if a.json:
         print(json.dumps(result, indent=2, default=str))
     else:
@@ -154,6 +154,9 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("file")
         p.add_argument("--json", action="store_true")
+        if name == "qa":
+            p.add_argument("--genre", choices=list(qa.GENRES), default="essay")
+            p.add_argument("--section", choices=list(qa.SECTIONS), default=None)
         p.set_defaults(fn=fn)
 
     p_h = sub.add_parser("humanize", help="humanization brief; --apply for safe word swaps")

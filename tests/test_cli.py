@@ -41,7 +41,7 @@ def test_qa_json_is_valid_and_matches_library(name):
 @pytest.mark.parametrize("name", SAMPLES)
 def test_qa_render_lists_every_row(name):
     out = run("qa", os.path.join(ROOT, "samples", name + ".txt"))
-    assert out.returncode in (0, 1, 2)
+    assert out.returncode in (0, 1, 2, 3)
     for label in ("Flesch Reading Ease", "MTLD", "HD-D", "AWL coverage %",
                   "nominalizations per 1000", "% sentences with explicit marker"):
         assert label in out.stdout
@@ -77,7 +77,6 @@ def test_non_utf8_file_is_a_clean_error(tmp_path):
     assert "Traceback" not in out.stderr
 
 
-@pytest.mark.xfail(strict=True, reason="empty input is scored as a failed document (10 FAILs), not as insufficient text")
 def test_empty_file_is_reported_as_insufficient_not_failed(tmp_path):
     path = tmp_path / "empty.txt"
     path.write_text("")
@@ -87,7 +86,6 @@ def test_empty_file_is_reported_as_insufficient_not_failed(tmp_path):
     assert "insufficient" in payload["verdict"].lower()
 
 
-@pytest.mark.xfail(strict=True, reason="6-word text gets 13 FAILs: no length floor for per-1000-word metrics")
 def test_short_file_does_not_issue_register_fails(tmp_path):
     """Below the length floor, per-1000-word metrics are noise and must be n/a."""
     path = tmp_path / "short.txt"

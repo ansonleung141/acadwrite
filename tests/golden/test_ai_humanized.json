@@ -45,22 +45,22 @@
   "ttr": 0.764706
  },
  "rows": {
-  "% sentences >30 words": "PASS",
-  "% sentences with explicit marker": "FAIL",
-  "ARI": "WARN",
-  "AWL coverage %": "FAIL",
-  "Coleman-Liau": "FAIL",
-  "Flesch Reading Ease": "FAIL",
-  "Flesch-Kincaid grade": "WARN",
-  "Gunning Fog": "FAIL",
-  "HD-D": "WARN",
-  "MTLD": "FAIL",
-  "SMOG": "WARN",
-  "hedges per 1000 words": "FAIL",
+  "% sentences >30 words": "INFO",
+  "% sentences with explicit marker": "n/a",
+  "ARI": "INFO",
+  "AWL coverage %": "n/a",
+  "Coleman-Liau": "INFO",
+  "Flesch Reading Ease": "WARN",
+  "Flesch-Kincaid grade": "INFO",
+  "Gunning Fog": "INFO",
+  "HD-D": "n/a",
+  "MTLD": "n/a",
+  "SMOG": "INFO",
+  "hedges per 1000 words": "n/a",
   "mean sentence length": "FAIL",
-  "nominalizations per 1000": "FAIL",
-  "sentence-length CV": "FAIL",
-  "sentence-length SD": "FAIL"
+  "nominalizations per 1000": "n/a",
+  "sentence-length CV": "INFO",
+  "sentence-length SD": "WARN"
  },
  "sample": "test_ai_humanized"
 }

@@ -1,5 +1,5 @@
 {
- "exit_code": 2,
+ "exit_code": 0,
  "metrics": {
   "adjacent_overlap": 0.023565,
   "awl.awl_pct": 12.152778,
@@ -45,21 +45,21 @@
   "ttr": 0.708333
  },
  "rows": {
-  "% sentences >30 words": "PASS",
-  "% sentences with explicit marker": "WARN",
-  "ARI": "PASS",
-  "AWL coverage %": "FAIL",
-  "Coleman-Liau": "WARN",
+  "% sentences >30 words": "INFO",
+  "% sentences with explicit marker": "n/a",
+  "ARI": "INFO",
+  "AWL coverage %": "n/a",
+  "Coleman-Liau": "INFO",
   "Flesch Reading Ease": "PASS",
-  "Flesch-Kincaid grade": "WARN",
-  "Gunning Fog": "PASS",
-  "HD-D": "WARN",
-  "MTLD": "FAIL",
-  "SMOG": "PASS",
-  "hedges per 1000 words": "PASS",
-  "mean sentence length": "WARN",
-  "nominalizations per 1000": "PASS",
-  "sentence-length CV": "WARN",
+  "Flesch-Kincaid grade": "INFO",
+  "Gunning Fog": "INFO",
+  "HD-D": "n/a",
+  "MTLD": "n/a",
+  "SMOG": "INFO",
+  "hedges per 1000 words": "n/a",
+  "mean sentence length": "PASS",
+  "nominalizations per 1000": "n/a",
+  "sentence-length CV": "INFO",
   "sentence-length SD": "PASS"
  },
  "sample": "test_converged"
