@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# acadwrite launcher — see README at ~/.hermes/academic-writing
+exec python3 "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../acadwrite/cli.py" "$@"

@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""acadwrite — academic writing quality toolkit.
+
+Commands:
+  new        scaffold an essay/report/lab project directory
+  metrics    readability, diversity, register, cohesion metrics
+  detect     AI-style indicator analysis
+  humanize   humanization brief (+ safe word-swap pass with --apply)
+  qa         combined quality gate report (metrics + detect + brief)
+
+Style-indicator analysis is a revision aid, not an authorship verdict —
+see README and ~/.hermes/academic-writing/research/.
+"""
+import argparse
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from acadwrite import DATA_DIR, __version__
+from acadwrite import detect, humanize, metrics, qa, scaffold
+
+
+def _read(path):
+    """Read a UTF-8 text file; bad input exits 2 with a one-line message."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        sys.stderr.write("acadwrite: error: file not found: %s\n" % path)
+    except IsADirectoryError:
+        sys.stderr.write("acadwrite: error: is a directory, not a file: %s\n" % path)
+    except UnicodeDecodeError:
+        sys.stderr.write("acadwrite: error: file is not valid UTF-8 text: %s\n" % path)
+    sys.exit(2)
+
+
+def _print_metrics(result):
+    for key, val in result.items():
+        if isinstance(val, dict):
+            print(key + ":")
+            for k, v in val.items():
+                if isinstance(v, float):
+                    print("   %-32s %.3f" % (k, v))
+                else:
+                    print("   %-32s %s" % (k, v))
+        elif isinstance(val, float):
+            print("%-32s %.3f" % (key, val))
+        else:
+            print("%-32s %s" % (key, val))
+
+
+def _print_brief(brief):
+    print("== Humanization brief ==")
+    for i, t in enumerate(brief["tips"], 1):
+        print("  %d. %s" % (i, t))
+    print("  Targets: " + ", ".join("%s: %s" % kv for kv in brief["targets"].items()))
+    if brief["substitutions"]:
+        print("  Suggested word-level swaps:")
+        for s in brief["substitutions"][:12]:
+            line = "    L%4d  %r -> %r" % (s["line"], s["phrase"], s["suggest"])
+            if s["also"]:
+                line += "  (also: %s)" % ", ".join(s["also"])
+            print(line)
+    print("  " + brief["note"])
+
+
+def cmd_new(a):
+    base, files = scaffold.create(a.title, a.type, a.cite, a.dir)
+    print("Created project: %s" % base)
+    for f in files:
+        print("  " + f)
+
+
+def cmd_metrics(a):
+    text = _read(a.file)
+    result = metrics.analyse(text,
+                             os.path.join(DATA_DIR, "awl_families.txt"),
+                             os.path.join(DATA_DIR, "freq_10k.txt"))
+    if a.json:
+        print(json.dumps(result, indent=2, default=str))
+    else:
+        _print_metrics(result)
+
+
+def cmd_detect(a):
+    text = _read(a.file)
+    result = detect.analyse(text)
+    if a.json:
+        print(json.dumps(result, indent=2, default=str))
+    else:
+        print("== AI-style indicators ==")
+        print("  Composite score: %s / 100  ->  band: %s" % (result["score"], result["band"].upper()))
+        if result["min_length_note"]:
+            print("  " + result["min_length_note"])
+        if result["reasons"]:
+            print("  Reasons:")
+            for r in result["reasons"]:
+                print("    - " + r)
+        if result["hits"]:
+            print("  Phrase hits (line: phrase -> suggestion):")
+            for h in result["hits"][:20]:
+                alt = h["alternatives"][0] if h["alternatives"] else "-"
+                print("    L%4d  sev%d  %r -> %r" % (h["line"], h["severity"], h["phrase"], alt))
+        print("  " + result["caveat"])
+
+
+def cmd_humanize(a):
+    text = _read(a.file)
+    det = detect.analyse(text)
+    brief = humanize.build_brief(text, det)
+    _print_brief(brief)
+    if a.apply:
+        out_text, changed = humanize.apply_substitutions(text, detect.load_phrases())
+        out = a.out or os.path.splitext(a.file)[0] + "_humanized.txt"
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(out_text)
+        print("\nApplied %d safe word swaps -> %s" % (len(changed), out))
+        for old, new in changed:
+            print("  %r -> %r" % (old, new))
+        print("Review every swap in context - word swaps alone do not humanize.")
+
+
+def cmd_qa(a):
+    text = _read(a.file)
+    result = qa.evaluate(text, genre=a.genre, section=a.section)
+    if a.json:
+        print(json.dumps(result, indent=2, default=str))
+    else:
+        qa.render(result)
+    sys.exit(result["exit_code"])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="acadwrite",
+        description="Academic writing toolkit: metrics, AI-style detection, "
+                    "humanization briefs, QA gates.")
+    parser.add_argument("--version", action="version", version="acadwrite %s" % __version__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_new = sub.add_parser("new", help="scaffold an essay/report/lab project")
+    p_new.add_argument("title")
+    p_new.add_argument("--type", choices=["essay", "report", "lab"], default="essay")
+    p_new.add_argument("--cite", choices=["ieee", "apa", "harvard"], default="ieee")
+    p_new.add_argument("--dir", default=None,
+                       help="output directory (default: <title-slug> under cwd)")
+    p_new.set_defaults(fn=cmd_new)
+
+    for name, fn in [("metrics", cmd_metrics), ("detect", cmd_detect), ("qa", cmd_qa)]:
+        p = sub.add_parser(name)
+        p.add_argument("file")
+        p.add_argument("--json", action="store_true")
+        if name == "qa":
+            p.add_argument("--genre", choices=list(qa.GENRES), default="essay")
+            p.add_argument("--section", choices=list(qa.SECTIONS), default=None)
+        p.set_defaults(fn=fn)
+
+    p_h = sub.add_parser("humanize", help="humanization brief; --apply for safe word swaps")
+    p_h.add_argument("file")
+    p_h.add_argument("--apply", action="store_true")
+    p_h.add_argument("-o", "--out", default=None)
+    p_h.set_defaults(fn=cmd_humanize)
+
+    a = parser.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,243 @@
+"""Stylistic AI-likeness for academic text (detector v2).
+
+A revision aid, not an authorship verdict. Each feature is converted to a
+continuous contribution against a seed baseline (data/detector-baselines.json);
+spans are attributed to exactly one feature; technical text with poor
+coverage in the frequency list has its frequency feature switched off instead
+of being called "smooth". See research/07-detection-science.md.
+"""
+import json
+import math
+import os
+import re
+from collections import Counter
+
+from . import DATA_DIR
+from .metrics import (tokenize, sentences, sentence_stats, prose_text, load_freq,
+                      TRANSITIONS, STOP)
+
+CAVEAT = ("Stylistic AI-likeness is a revision signal, not evidence of authorship. "
+          "It cannot tell AI generation from AI polishing, human editing, or L2 "
+          "academic style; real detectors misclassify human text at high rates "
+          "(61.3% false positives on non-native writers, Liang et al. 2023).")
+BANDS = ((25, "low"), (45, "moderate"), (70, "high"), (101, "very high"))
+MIN_WORDS = 100
+MIN_SENTENCES = 5
+
+COPULA_RE = re.compile(r"\b(?:serves|stands|functions|acts)\s+as\b|\bis\s+a\s+testament\b", re.I)
+PARTICIPLE_TAIL_RE = re.compile(
+    r",\s+(?:resulting|ensuring|underscoring|highlighting|emphasizing|showcasing|"
+    r"reflecting|symbolizing|contributing|demonstrating|leading|enabling|allowing|"
+    r"fostering)\b", re.I)
+NEG_PAR_RE = re.compile(r"\bnot\s+only\b(?:(?!\bnot\s+only\b).){0,80}?\bbut\b", re.I)
+
+_CACHE = {}
+
+
+def load_phrases(path=None):
+    path = path or os.path.join(DATA_DIR, "phrases.json")
+    if path not in _CACHE:
+        with open(path, encoding="utf-8") as f:
+            _CACHE[path] = json.load(f)
+    return _CACHE[path]
+
+
+def load_baselines(path=None):
+    path = path or os.path.join(DATA_DIR, "detector-baselines.json")
+    if path not in _CACHE:
+        with open(path, encoding="utf-8") as f:
+            _CACHE[path] = json.load(f)
+    return _CACHE[path]
+
+
+def _rank():
+    key = "rank"
+    if key not in _CACHE:
+        _CACHE[key] = load_freq(os.path.join(DATA_DIR, "freq_10k.txt"))
+    return _CACHE[key]
+
+
+# ------------------------------------------------------------------ spans
+def phrase_hits(text, phrases):
+    """Dictionary hits; longest phrase wins overlapping spans on a line."""
+    hits = []
+    for i, line in enumerate(text.splitlines(), 1):
+        low = line.lower()
+        spans = []
+        for p in phrases:
+            for m in re.finditer(r"\b" + re.escape(p["phrase"]) + r"\b", low):
+                spans.append((m.start(), m.end(), p))
+        spans.sort(key=lambda t: (t[0], t[0] - t[1]))
+        last_end = -1
+        for s, e, p in spans:
+            if s >= last_end:
+                hits.append({"phrase": p["phrase"], "severity": p["severity"], "line": i,
+                             "start": s, "end": e, "context": line.strip()[:150],
+                             "alternatives": p["alternatives"][:4]})
+                last_end = e
+    return hits
+
+
+def _regex_spans(text, pattern, taken):
+    """Matches of pattern that do not overlap an already-attributed span."""
+    out = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in pattern.finditer(line):
+            if any(l == i and m.start() < e and s < m.end() for l, s, e in taken):
+                continue
+            out.append({"line": i, "start": m.start(), "end": m.end(), "text": m.group(0)})
+            taken.append((i, m.start(), m.end()))
+    return out
+
+
+# --------------------------------------------------------- structural stats
+def opener_stats(text):
+    """Repetitive openers among sentences that do NOT open with a transition
+    (transition openers are attributed to the transition feature only)."""
+    sents = sentences(text)
+    if not sents:
+        return {"pct_same_opener": 0.0, "top_opener": "", "pct_transition_opener": 0.0,
+                "n_sentences": 0}
+    openers = [(tokenize(s) or [""])[0] for s in sents]
+    n = len(openers)
+    plain = [o for o in openers if o not in TRANSITIONS]
+    top_word, top_n = (Counter(plain).most_common(1)[0] if plain else ("", 0))
+    return {"pct_same_opener": 100 * top_n / n, "top_opener": top_word,
+            "pct_transition_opener": 100 * (n - len(plain)) / n, "n_sentences": n}
+
+
+def paragraph_stats(text):
+    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    lens = [len(tokenize(p)) for p in paras]
+    if len(lens) < 2:
+        return {"n": len(lens), "mean": lens[0] if lens else 0, "sd": 0.0, "cv": 0.0}
+    mean = sum(lens) / len(lens)
+    sd = math.sqrt(sum((x - mean) ** 2 for x in lens) / len(lens))
+    return {"n": len(lens), "mean": mean, "sd": sd, "cv": sd / mean if mean else 0.0}
+
+
+def transition_pct(text):
+    sents = sentences(text)
+    if not sents:
+        return 0.0
+    return 100 * sum(1 for s in sents if (tokenize(s) or [""])[0] in TRANSITIONS) / len(sents)
+
+
+def freq_profile(text, rank):
+    """Content-word frequency profile. Out-of-list words are counted as rare
+    (rank > 10k), never dropped; coverage reports how much of the text the
+    list knows, so jargon-heavy text can be detected and excluded."""
+    content = [w for w in tokenize(text) if w not in STOP and len(w) > 2]
+    n = max(1, len(content))
+    in_list = [w for w in content if w in rank]
+    return {
+        "content_words": len(content),
+        "coverage": len(in_list) / n,
+        "pct_top1000": 100 * sum(1 for w in content if rank.get(w, 10 ** 9) <= 1000) / n,
+        "pct_beyond5000": 100 * sum(1 for w in content if rank.get(w, 10 ** 9) > 5000) / n,
+        "oov_pct": 100 * (n - len(in_list)) / n,
+    }
+
+
+# ----------------------------------------------------------------- scoring
+def contribution(value, spec):
+    """weight * clamp(excess / 3), excess = robust z in the AI direction.
+    Median-0 count features use the raw count instead of a z-score."""
+    if value is None:
+        return 0.0, None
+    if spec["median"] == 0:
+        z = value / max(spec["mad"], 1e-9)
+    else:
+        z = (value - spec["median"]) / (1.4826 * spec["mad"])
+    excess = z if spec["direction"] == "high" else -z
+    return spec["weight"] * max(0.0, min(1.0, excess / 3.0)), round(z, 3)
+
+
+def band_of(score):
+    for edge, name in BANDS:
+        if score < edge:
+            return name
+    return "very high"
+
+
+def analyse(text, phrases=None, rank=None):
+    phrases = phrases if phrases is not None else load_phrases()
+    rank = rank if rank is not None else _rank()
+    base = load_baselines()["features"]
+    prose = prose_text(text)
+    words = tokenize(prose)
+    n_words = max(1, len(words))
+
+    hits = phrase_hits(prose, phrases)
+    sev = Counter(h["severity"] for h in hits)
+    weighted = sev[3] * 6 + sev[2] * 2.5 + sev[1] * 1
+    density = 150 * weighted / n_words
+    taken = [(h["line"], h["start"], h["end"]) for h in hits]
+    copula = _regex_spans(prose, COPULA_RE, taken)
+    tails = _regex_spans(prose, PARTICIPLE_TAIL_RE, taken)
+    negpar = _regex_spans(prose, NEG_PAR_RE, taken)
+
+    ss = sentence_stats(prose)
+    op = opener_stats(prose)
+    ps = paragraph_stats(text)
+    fp = freq_profile(prose, rank)
+    n_sent = ss.get("n", 0)
+    dashes = prose.count("\u2014") + prose.count("\u2013")
+
+    values = {
+        "phrase_hits_weighted_per_150": density,
+        "sentence_cv": ss.get("cv"),
+        "opener_top_pct": op["pct_same_opener"],
+        "transitions_marker_pct": transition_pct(prose),
+        "copula_per_1000": 1000 * len(copula) / n_words,
+        "participle_per_1000": 1000 * len(tails) / n_words,
+        "negpar_per_1000": 1000 * len(negpar) / n_words,
+        "emdash_per_250": 250 * dashes / n_words,
+        "para_cv": ps["cv"],
+        "freq_top1000_pct": fp["pct_top1000"],
+    }
+    reasons, features = [], {}
+    for name, spec in base.items():
+        value = values[name]
+        if name == "sentence_cv" and n_sent < spec.get("minimum_sentences", 0):
+            value = None
+            reasons.append("sentence rhythm not scored: %d sentences (< %d)"
+                           % (n_sent, spec["minimum_sentences"]))
+        if name == "para_cv" and ps["n"] < spec.get("minimum_paragraphs", 0):
+            value = None
+        if name == "freq_top1000_pct" and fp["coverage"] < spec.get("coverage_gate", 0):
+            value = None
+            reasons.append("frequency profile suppressed: %.0f%% of content words are in "
+                           "the 10k list (< %.0f%%), typical of technical text"
+                           % (100 * fp["coverage"], 100 * spec["coverage_gate"]))
+        points, z = contribution(value, spec)
+        features[name] = {"value": value, "z": z, "points": round(points, 2)}
+        if points >= 1:
+            reasons.append("%s = %.2f (+%.1f)" % (name, value, points))
+
+    total = min(100.0, sum(f["points"] for f in features.values()))
+    insufficient = len(words) < MIN_WORDS or n_sent < MIN_SENTENCES
+    spans = []
+    for h in hits:
+        spans.append({"text": h["phrase"], "line": h["line"], "feature": "phrase_dictionary",
+                      "severity": h["severity"]})
+    for feature, found in (("copula_avoidance", copula), ("participle_tail", tails),
+                           ("negative_parallelism", negpar)):
+        for s in found:
+            spans.append({"text": s["text"], "line": s["line"], "feature": feature})
+
+    return {
+        "score": None if insufficient else round(total, 1),
+        "band": "insufficient evidence" if insufficient else band_of(total),
+        "score_label": "stylistic AI-likeness",
+        "features": features,
+        "spans": spans[:40],
+        "hits": hits, "sev_counts": dict(sev),
+        "weighted_hits_per_150": round(density, 2),
+        "sentence_stats": ss, "openers": op, "paragraph_stats": ps, "frequency": fp,
+        "copula": len(copula), "participle_tails": len(tails), "neg_parallelism": len(negpar),
+        "reasons": reasons,
+        "min_length_note": ("Under %d words or %d sentences: not enough evidence for a band."
+                            % (MIN_WORDS, MIN_SENTENCES) if insufficient else None),
+        "caveat": CAVEAT,
+    }

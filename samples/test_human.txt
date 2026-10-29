@@ -1,0 +1,7 @@
+Since 2022, machine-learning systems have moved from research demos into ordinary office software. The shift has been fast: OpenAI's ChatGPT reached 100 million users within two months of launch, and by 2025 most large companies had embedded some form of generative AI into their internal tools.
+
+What changed is not the underlying statistics. Neural networks still predict the next token from patterns in their training data. What changed is scale, plus the engineering work that made trillion-parameter models cheap enough to run at the margin.
+
+The practical effect on knowledge work is uneven. Programmers using code assistants finished routine tasks roughly twice as fast in controlled studies, but the same studies found little gain on debugging and design tasks. Writers see the opposite pattern: drafts arrive quickly, but fact-checking takes longer, because the models sound confident even when they are wrong.
+
+So the honest summary is mixed. Automation has made some work cheaper, but it has moved the burden of judgment onto the people using the tools. A company that treats the model's output as a finished product is paying for speed with accuracy.

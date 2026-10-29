@@ -1,0 +1,64 @@
+{
+ "sources": [
+  {
+   "id": "S1",
+   "citation": "Watson, J. D. & Crick, F. H. C. (1953). Molecular structure of nucleic acids: a structure for deoxyribose nucleic acid. Nature 171, 737-738.",
+   "doi": "10.1038/171737a0"
+  },
+  {
+   "id": "S2",
+   "citation": "Liang, W. et al. (2023). GPT detectors are biased against non-native English writers. Patterns 4(7).",
+   "doi": "10.1016/j.patter.2023.100779"
+  },
+  {
+   "id": "S3",
+   "citation": "Fiction, A. (2020). A paper that does not exist.",
+   "doi": "10.9999/acadwrite-fake-0001"
+  },
+  {
+   "id": "S4",
+   "citation": "Liang, W. et al. (2023). Wrong DOI attached to this citation.",
+   "doi": "10.1038/171737a0"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "text": "Watson and Crick proposed a two-chain helical structure for DNA in 1953.",
+   "source_ids": [
+    "S1"
+   ],
+   "quote": "two helical chains each coiled round the same axis"
+  },
+  {
+   "id": "C2",
+   "text": "Detectors misclassify non-native English writing as AI-generated.",
+   "source_ids": [
+    "S2"
+   ],
+   "quote": "misclassify non-native English writing samples as AI-generated"
+  },
+  {
+   "id": "C3",
+   "text": "Border routers must enforce stateful inspection.",
+   "source_ids": [],
+   "quote": ""
+  },
+  {
+   "id": "C4",
+   "text": "ESP transport mode protects only the payload.",
+   "source_ids": [
+    "S9"
+   ],
+   "quote": "payload"
+  },
+  {
+   "id": "C5",
+   "text": "The structure is right-handed.",
+   "source_ids": [
+    "S1"
+   ],
+   "quote": "the helix is left-handed and made of three chains"
+  }
+ ]
+}

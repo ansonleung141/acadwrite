@@ -1,0 +1,347 @@
+{
+ "TASK-01": {
+  "files": [
+   {
+    "path": ".gitignore",
+    "before": null,
+    "after": "68838be9c0b3e57a3a61daeb6b549336264770236c40804d1ef0b305e87de69f"
+   }
+  ],
+  "expect": {
+   "passed": 229,
+   "skipped": 7,
+   "xfailed": 42
+  },
+  "title": "baseline freeze: git init, v1.0 code + 278-test suite (229 pass / 42 xfail / 7 skip)"
+ },
+ "TASK-02": {
+  "title": "Measurement fixes: splitter, hedges, nominalization, MTLD, AWL family, clean CLI errors",
+  "files": [
+   {
+    "path": "acadwrite/cli.py",
+    "before": "64baea7eead8f7269dd3f9ccbdf1d004a5524fae25b6f72db735b859459aed8c",
+    "after": "e354d98aa88552a3bac8e13de4621c5bfa8e36faf2050e4abbcbb7ff4bbbed0d"
+   },
+   {
+    "path": "acadwrite/metrics.py",
+    "before": "9ba51eb897bbc34444825dc30c90afa62f1c94eff99075fb6f0173e9d4ee11bf",
+    "after": "15a2afc28327708c034339a4f272572f7b492f137aa7ff62e8906ac90d55abae"
+   },
+   {
+    "path": "tests/golden/sample_abstract.json",
+    "before": "ed91e12aca9665c71b1a92aa9f08b146af391dea8f14e9ede1cb6a665ad54ea6",
+    "after": "f7c69a56b9a978c484da57cbbeb0df793a1c78396be75c93f61f6563cf986425"
+   },
+   {
+    "path": "tests/golden/sample_academic.json",
+    "before": "d1be27f703a1f3bcc8195237b2b5803d324c3d34f360ed8a6e34e1dabd201738",
+    "after": "50026cb26940e9c984a31f7c268f00c5cae89d2e7cba4a5a7160602f3cc64438"
+   },
+   {
+    "path": "tests/golden/sample_plain.json",
+    "before": "930d10337e5acbcc998b291d70949c7f6b814dbd8ffb4c9f442543a8e06d874f",
+    "after": "f086d26adff56e32a68d2501f7156dd5182d3f8827009a0beee1b4ba5193e551"
+   },
+   {
+    "path": "tests/golden/test_ai.json",
+    "before": "ad87b74af7e56820fc127f1e861a16683a1d7ca674d5cc2c08fbcaee27d35baa",
+    "after": "f9f3163e8cbe4a9bb693fc47a422f2448d8b77be6d95caed3ddca35af6e26a6c"
+   },
+   {
+    "path": "tests/golden/test_ai_humanized.json",
+    "before": "244fed22c2e62e5cf5d262c6d10839b1232f0db100cb36718d5ec271cca6df57",
+    "after": "1fd27c9d7576d834c36aca78a9e95dd44ec296fbce4a737e6bff5efdd6233a10"
+   },
+   {
+    "path": "tests/golden/test_converged.json",
+    "before": "e97203476fbcf0f5cc97e6e9113f4ac6b0d50bb59b2391bae22a7545ba43d708",
+    "after": "47eca563902455aa15f102ec322dd05886f54cfc31f979682c130f30b4e340f2"
+   },
+   {
+    "path": "tests/golden/test_human.json",
+    "before": "ad24b4bc0019e63ab2d6dacfb91e16e7a50d99356dee9823d8734ad921926f6b",
+    "after": "16fe57587c0a83ed20febf04002b9e11b6c6d81da467aee036d292cf35e8c151"
+   },
+   {
+    "path": "tests/test_cli.py",
+    "before": "d3c9dda42c019a3415c98e046d7b2baec8de4c0e23f2ac431a886e1ded2eeeae",
+    "after": "b984203dffa277980995045d222e8fcebc2a9c721d163aeaee640091b4bf4e3b"
+   },
+   {
+    "path": "tests/test_diversity.py",
+    "before": "38b155e99b31a4b47fe972016cee17e3f7084487893e058a7ab36a4cba976b48",
+    "after": "82fc22e754e79419ad04a1dae1d4038e1a132856ed92c7ecad0ad83bae40e239"
+   },
+   {
+    "path": "tests/test_register.py",
+    "before": "0f5afb6e28edd91c551c0e466d350eb2383901883ceb46edc0b49a1a89ce02de",
+    "after": "9e3262ccfb39d32702820f9b407274bc25942fe0cf16bfef206a6d04c67bcedb"
+   },
+   {
+    "path": "tests/test_sentences.py",
+    "before": "4b78ed14e1a11c7aaf5abb60cc0290a6dd9c00de73e2b4235a92dd5430b70b80",
+    "after": "32ded45adaa0f674a1dfae90ff770965cb87862b085fb7d022cf61f24967cb56"
+   }
+  ],
+  "expect": {
+   "passed": 251,
+   "skipped": 7,
+   "xfailed": 20
+  }
+ },
+ "TASK-03": {
+  "title": "Quality gate v2: bands.json cells, 6 scored rows, two-tier bands, verdict rule",
+  "files": [
+   {
+    "path": "acadwrite/cli.py",
+    "before": "e354d98aa88552a3bac8e13de4621c5bfa8e36faf2050e4abbcbb7ff4bbbed0d",
+    "after": "43a802a248a0a0644e0e6d00d3c580af55c27b7414bb4610482aa77866a3e170"
+   },
+   {
+    "path": "acadwrite/qa.py",
+    "before": "f33b6147ca617a042c3296b357f4fd84fe94b1206191366b321f658e80fc5531",
+    "after": "690ad0635bb0cad4a97afabf400abd4c8c851293c612cad62c132c2f87ed449d"
+   },
+   {
+    "path": "data/bands.json",
+    "before": "d18a23abe70567585b90994d7beb3f29ae8dc9416c410353b1c72b343e0ac3f5",
+    "after": "ef1c59f9d5ba9629fdc27afc0aa7b1434c5d200431f782e62ac81a1b40f43f16"
+   },
+   {
+    "path": "tests/golden/sample_abstract.json",
+    "before": "f7c69a56b9a978c484da57cbbeb0df793a1c78396be75c93f61f6563cf986425",
+    "after": "3a0dca93f2b4a7190f70dc64d581ee9bc17e572cc430ce5813ad1b1646011af7"
+   },
+   {
+    "path": "tests/golden/sample_academic.json",
+    "before": "50026cb26940e9c984a31f7c268f00c5cae89d2e7cba4a5a7160602f3cc64438",
+    "after": "8709b3ffe29a5fb0c08b76fc9de42831aaea33406c452823af957796f9ba917a"
+   },
+   {
+    "path": "tests/golden/sample_plain.json",
+    "before": "f086d26adff56e32a68d2501f7156dd5182d3f8827009a0beee1b4ba5193e551",
+    "after": "bece38ded1676e29afad8031769fddbf04c0e05019b7ea5f3282122338f95f8d"
+   },
+   {
+    "path": "tests/golden/test_ai.json",
+    "before": "f9f3163e8cbe4a9bb693fc47a422f2448d8b77be6d95caed3ddca35af6e26a6c",
+    "after": "a40de10b55ecd61c38d9857282edb0d73d52290be3abaa595593b1c64eb80142"
+   },
+   {
+    "path": "tests/golden/test_ai_humanized.json",
+    "before": "1fd27c9d7576d834c36aca78a9e95dd44ec296fbce4a737e6bff5efdd6233a10",
+    "after": "30fc09416203c67c5ceadbbd93c5d29c3684a3a525bf5a94b017d87e3cf0f14d"
+   },
+   {
+    "path": "tests/golden/test_converged.json",
+    "before": "47eca563902455aa15f102ec322dd05886f54cfc31f979682c130f30b4e340f2",
+    "after": "a8a4cd6e9b297ec78cac055a6c0a194d266c6e7478e78b80482b834ecba17075"
+   },
+   {
+    "path": "tests/golden/test_human.json",
+    "before": "16fe57587c0a83ed20febf04002b9e11b6c6d81da467aee036d292cf35e8c151",
+    "after": "d66d5a6017bad53192e85470c617845ddeb267150071381d20acd088fa10c642"
+   },
+   {
+    "path": "tests/test_bands.py",
+    "before": "1d84379b5f4f42ff8e48911e6ce4b88db66c1187ce2a58d6115542820d7fd0c5",
+    "after": "d0723dd06e39bf198c60abf6f0dd084df8c57b542c3aafbd867bb8c03b1c8649"
+   },
+   {
+    "path": "tests/test_cli.py",
+    "before": "b984203dffa277980995045d222e8fcebc2a9c721d163aeaee640091b4bf4e3b",
+    "after": "0161d598254e28692bdf3d892c1a06bfac348d8130ceb14fbd72ee1bb2ad3fdb"
+   }
+  ],
+  "expect": {
+   "passed": 275,
+   "skipped": 7,
+   "xfailed": 0
+  }
+ },
+ "TASK-04": {
+  "title": "Detector v2 + revision guard",
+  "files": [
+   {
+    "path": "acadwrite/cli.py",
+    "before": "43a802a248a0a0644e0e6d00d3c580af55c27b7414bb4610482aa77866a3e170",
+    "after": "b2fd29aefd90aea8d9bb078f0e7b8b56ec1d8765cf5ece75623fce565268fa25"
+   },
+   {
+    "path": "acadwrite/detect.py",
+    "before": "425ca4b56bece0a640de925ec13af7424ba1f31bfa01a04a63bcefee0100c656",
+    "after": "3818851a66d6676182d490347fb86d0bba4e2718555fdd01e4435eeb716d08e7"
+   },
+   {
+    "path": "acadwrite/guard.py",
+    "before": null,
+    "after": "8c59a61a9bb76de5cb8a5007d546b633ddf916310d1e1f2e6f094057e55cb8a6"
+   },
+   {
+    "path": "samples/fixture_tech.txt",
+    "before": null,
+    "after": "68f0bbf5207804ae7687cfd908f78d28446a29a0702119a6f2bd130b0ecb6a1e"
+   },
+   {
+    "path": "tests/test_detector.py",
+    "before": null,
+    "after": "c3651bb3f00475763bebdeaa5bff991cb6fd20d366f79000de8db110dfccd444"
+   },
+   {
+    "path": "tests/test_guard.py",
+    "before": null,
+    "after": "72fe01d5d75f40266d14441d8547413ae1681a41bb68abb9df0f2e10f923a919"
+   }
+  ],
+  "expect": {
+   "passed": 295,
+   "skipped": 7,
+   "xfailed": 0
+  }
+ },
+ "TASK-05": {
+  "title": "citecheck (claim ledger, Crossref, copied text) + .docx transport",
+  "files": [
+   {
+    "path": ".gitignore",
+    "before": "68838be9c0b3e57a3a61daeb6b549336264770236c40804d1ef0b305e87de69f",
+    "after": "b856a4ba4a6f7b015271aa9b64805b1eb4cc570493856ae875d279f5e299f680"
+   },
+   {
+    "path": "acadwrite/citecheck.py",
+    "before": null,
+    "after": "bbf62421ef32f36780ea06269c102d49b9894f00257712be225d1593f0838cc8"
+   },
+   {
+    "path": "acadwrite/cli.py",
+    "before": "b2fd29aefd90aea8d9bb078f0e7b8b56ec1d8765cf5ece75623fce565268fa25",
+    "after": "59c5146f041516ec29e2f28da384d3e24f3c3fbc66d1c964ed0864f0176af57e"
+   },
+   {
+    "path": "acadwrite/docx.py",
+    "before": null,
+    "after": "f663b756e8fa30742f0e979c12746d87710b4f5ba1e098ff7113e8c62ea4d257"
+   },
+   {
+    "path": "pytest.ini",
+    "before": "75ba1f012b33f5740ea7a90ce1b6f4d7020060e4a900652c3e1871d7350ee1a1",
+    "after": "94efbd56e6f2691ade4607556d533bea4500968162cb0373d643a4b2af5eb346"
+   },
+   {
+    "path": "tests/data/fixture_project/01-research-notes.md",
+    "before": null,
+    "after": "75f51898e10aa6f2f72cbd7e7f25b73ef0414f171a40e73741b74d4fa7315949"
+   },
+   {
+    "path": "tests/data/fixture_project/claims.json",
+    "before": null,
+    "after": "b4a8e481c16677b6381e68223399587cffd6199c384bf5085af4b12eb3133b7a"
+   },
+   {
+    "path": "tests/data/fixture_project/draft/01-introduction.md",
+    "before": null,
+    "after": "60fa613f368bc68b56040a758b2437b46a6dce9d571a8503d9fce2ad83594390"
+   },
+   {
+    "path": "tests/test_citecheck.py",
+    "before": null,
+    "after": "704c043a068f80aef0efb86b82cd602dd625f0117cbdd13925286a9358caca8b"
+   },
+   {
+    "path": "tests/test_docx.py",
+    "before": null,
+    "after": "6cdb5b3968679cc1f4803250614fd65399d15643b6858dc2eac8bda9044bbe1a"
+   }
+  ],
+  "expect": {
+   "passed": 311,
+   "skipped": 8,
+   "xfailed": 0
+  }
+ },
+ "TASK-06": {
+  "title": "bench corpus harness + calibration tests",
+  "files": [
+   {
+    "path": "acadwrite/bench.py",
+    "before": null,
+    "after": "677ccb3da85537304be322d7e38554b251116eb339569a5389d21e0c74c9dc96"
+   },
+   {
+    "path": "acadwrite/cli.py",
+    "before": "59c5146f041516ec29e2f28da384d3e24f3c3fbc66d1c964ed0864f0176af57e",
+    "after": "210d8466f1f6be69191f510b2bee54bc460e7cfbf1ed8e4de6bc88fc8a537d64"
+   },
+   {
+    "path": "tests/test_bench.py",
+    "before": null,
+    "after": "cf63093d115ac522a4c94ff305c42262df9b34f5349f8430eb4624568548dee3"
+   },
+   {
+    "path": "tests/test_calibration.py",
+    "before": "da37713133d543832b6b7879bafd8382cff92de463a48912a09c4564e11a69ad",
+    "after": "f5002ace2900e49a46eef9b2d64306cf0b11f8ebd1245af2db8c6893d88b7794"
+   }
+  ],
+  "expect": {
+   "passed": 316,
+   "skipped": 6,
+   "xfailed": 0
+  }
+ },
+ "TASK-07": {
+  "title": "Skill v2 files, scaffold claims.json, version 2.0.0, README",
+  "files": [
+   {
+    "path": "README.md",
+    "before": "898af2a68bc2da8e5bd0cdb712f4500353a878d26745919b7b7c20aebeb49971",
+    "after": "e4b9a50c11c2e96848aedc00019c107a903de71cab3560c53a9a3c47dce4ccda"
+   },
+   {
+    "path": "acadwrite/__init__.py",
+    "before": "7e1d55fd68acceef7c629828fef7cffbd3b0cac6c3e64ac57836cd646d2171b9",
+    "after": "ffef49014b1d9a79fdf7e1e048559668efe798cb75a73821d382bf3e1b145df0"
+   },
+   {
+    "path": "acadwrite/cli.py",
+    "before": "210d8466f1f6be69191f510b2bee54bc460e7cfbf1ed8e4de6bc88fc8a537d64",
+    "after": "c059a9afbb4b758cae7b489bc5ac8d7738b915f70bac526ca35abf41b3bbc3dc"
+   },
+   {
+    "path": "acadwrite/qa.py",
+    "before": "690ad0635bb0cad4a97afabf400abd4c8c851293c612cad62c132c2f87ed449d",
+    "after": "30a7f8bfb4ddd099530c96a1d64a2eb0dc139ceb21887f0279da1176551e3a66"
+   },
+   {
+    "path": "acadwrite/scaffold.py",
+    "before": "1cae3dbdd31a19fd7402a51f5f647373472f2376cbc285acb729a9c5320b0758",
+    "after": "59fce918c066ec2e9fa45e2e8c4a226983c0e50a649c8d188c9583932dc9133d"
+   },
+   {
+    "path": "skill/SKILL.md",
+    "before": null,
+    "after": "bbfea49423f0b5b53430680ff89f8f056f1d491a600c92d38fb691f0d2f3117d"
+   },
+   {
+    "path": "skill/references/ai-use-statement.md",
+    "before": null,
+    "after": "2a1bbc6bb2b9034fe42e3dec047cda70af2761a05ae71abc95d0473865f55692"
+   },
+   {
+    "path": "skill/references/prompts.md",
+    "before": null,
+    "after": "71be6d24bbbee0336535492af5e54c3aa6512282a223a815c6aa8275a0b0f0fa"
+   },
+   {
+    "path": "tests/test_cli.py",
+    "before": "0161d598254e28692bdf3d892c1a06bfac348d8130ceb14fbd72ee1bb2ad3fdb",
+    "after": "427319364c0e62b0b44a5aa1405b2f09bda8fb2e0981ab2b29e939e04adbfd11"
+   }
+  ],
+  "expect": {
+   "passed": 319,
+   "skipped": 6,
+   "xfailed": 0
+  }
+ }
+}

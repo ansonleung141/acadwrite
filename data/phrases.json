@@ -1,0 +1,1492 @@
+[
+  {
+    "phrase": "delve",
+    "severity": 3,
+    "alternatives": [
+      "examine",
+      "look at",
+      "test",
+      "work through",
+      "study"
+    ]
+  },
+  {
+    "phrase": "delves into",
+    "severity": 3,
+    "alternatives": [
+      "examines",
+      "tests",
+      "works through",
+      "sets out to explain"
+    ]
+  },
+  {
+    "phrase": "tapestry",
+    "severity": 3,
+    "alternatives": [
+      "mix",
+      "combination",
+      "history",
+      "set of influences",
+      "(delete the metaphor)"
+    ]
+  },
+  {
+    "phrase": "rich tapestry",
+    "severity": 3,
+    "alternatives": [
+      "mix of influences",
+      "layered history",
+      "combination of traditions"
+    ]
+  },
+  {
+    "phrase": "pivotal",
+    "severity": 3,
+    "alternatives": [
+      "decisive",
+      "central",
+      "important because…",
+      "the turning point was…"
+    ]
+  },
+  {
+    "phrase": "crucial",
+    "severity": 3,
+    "alternatives": [
+      "important",
+      "necessary",
+      "the part that decides…",
+      "matters because…"
+    ]
+  },
+  {
+    "phrase": "underscore",
+    "severity": 3,
+    "alternatives": [
+      "show",
+      "make clear",
+      "confirm",
+      "is evidence that",
+      "point to"
+    ]
+  },
+  {
+    "phrase": "underscores",
+    "severity": 3,
+    "alternatives": [
+      "shows",
+      "confirms",
+      "suggests",
+      "is evidence that"
+    ]
+  },
+  {
+    "phrase": "underscoring",
+    "severity": 3,
+    "alternatives": [
+      "showing",
+      "which confirms",
+      "evidence that"
+    ]
+  },
+  {
+    "phrase": "landscape",
+    "severity": 2,
+    "alternatives": [
+      "field",
+      "area",
+      "situation",
+      "conditions",
+      "the set of papers on…"
+    ]
+  },
+  {
+    "phrase": "realm",
+    "severity": 3,
+    "alternatives": [
+      "area",
+      "field",
+      "domain",
+      "scope"
+    ]
+  },
+  {
+    "phrase": "harness",
+    "severity": 2,
+    "alternatives": [
+      "use",
+      "apply",
+      "draw on",
+      "exploit"
+    ]
+  },
+  {
+    "phrase": "leverage",
+    "severity": 2,
+    "alternatives": [
+      "use",
+      "apply",
+      "draw on",
+      "build on"
+    ]
+  },
+  {
+    "phrase": "seamless",
+    "severity": 2,
+    "alternatives": [
+      "smooth",
+      "without extra steps",
+      "continuous",
+      "reliable"
+    ]
+  },
+  {
+    "phrase": "seamlessly",
+    "severity": 2,
+    "alternatives": [
+      "smoothly",
+      "without extra steps",
+      "directly"
+    ]
+  },
+  {
+    "phrase": "robust",
+    "severity": 2,
+    "alternatives": [
+      "reliable",
+      "stable",
+      "holds up under…",
+      "resistant to…"
+    ]
+  },
+  {
+    "phrase": "comprehensive",
+    "severity": 2,
+    "alternatives": [
+      "full",
+      "complete",
+      "covers all of X",
+      "wide-ranging"
+    ]
+  },
+  {
+    "phrase": "intricate",
+    "severity": 3,
+    "alternatives": [
+      "complicated",
+      "detailed",
+      "closely connected",
+      "hard to separate"
+    ]
+  },
+  {
+    "phrase": "intricacies",
+    "severity": 3,
+    "alternatives": [
+      "details",
+      "specifics",
+      "complications",
+      "the parts that matter"
+    ]
+  },
+  {
+    "phrase": "multifaceted",
+    "severity": 3,
+    "alternatives": [
+      "has several parts",
+      "complex",
+      "not reducible to one factor"
+    ]
+  },
+  {
+    "phrase": "elevate",
+    "severity": 2,
+    "alternatives": [
+      "improve",
+      "raise",
+      "strengthen",
+      "make more precise"
+    ]
+  },
+  {
+    "phrase": "unlock",
+    "severity": 2,
+    "alternatives": [
+      "enable",
+      "allow",
+      "make possible",
+      "release"
+    ]
+  },
+  {
+    "phrase": "navigate",
+    "severity": 2,
+    "alternatives": [
+      "work through",
+      "handle",
+      "deal with",
+      "choose between"
+    ]
+  },
+  {
+    "phrase": "testament",
+    "severity": 3,
+    "alternatives": [
+      "evidence of",
+      "shows that",
+      "proof that",
+      "a sign of"
+    ]
+  },
+  {
+    "phrase": "foster",
+    "severity": 2,
+    "alternatives": [
+      "encourage",
+      "support",
+      "build",
+      "create the conditions for"
+    ]
+  },
+  {
+    "phrase": "fostering",
+    "severity": 2,
+    "alternatives": [
+      "encouraging",
+      "supporting",
+      "which builds"
+    ]
+  },
+  {
+    "phrase": "garner",
+    "severity": 3,
+    "alternatives": [
+      "get",
+      "attract",
+      "win",
+      "collect"
+    ]
+  },
+  {
+    "phrase": "garnered",
+    "severity": 3,
+    "alternatives": [
+      "got",
+      "attracted",
+      "won",
+      "received"
+    ]
+  },
+  {
+    "phrase": "showcase",
+    "severity": 2,
+    "alternatives": [
+      "show",
+      "demonstrate",
+      "present",
+      "display"
+    ]
+  },
+  {
+    "phrase": "showcasing",
+    "severity": 3,
+    "alternatives": [
+      "showing",
+      "demonstrating",
+      "as evidence of"
+    ]
+  },
+  {
+    "phrase": "boasts",
+    "severity": 3,
+    "alternatives": [
+      "has",
+      "includes",
+      "offers",
+      "contains"
+    ]
+  },
+  {
+    "phrase": "meticulous",
+    "severity": 3,
+    "alternatives": [
+      "careful",
+      "precise",
+      "thorough",
+      "detailed"
+    ]
+  },
+  {
+    "phrase": "meticulously",
+    "severity": 3,
+    "alternatives": [
+      "carefully",
+      "precisely",
+      "step by step"
+    ]
+  },
+  {
+    "phrase": "vibrant",
+    "severity": 3,
+    "alternatives": [
+      "active",
+      "lively",
+      "varied",
+      "busy"
+    ]
+  },
+  {
+    "phrase": "profound",
+    "severity": 2,
+    "alternatives": [
+      "large",
+      "deep",
+      "far-reaching",
+      "serious"
+    ]
+  },
+  {
+    "phrase": "myriad",
+    "severity": 2,
+    "alternatives": [
+      "many",
+      "numerous",
+      "a range of"
+    ]
+  },
+  {
+    "phrase": "plethora",
+    "severity": 2,
+    "alternatives": [
+      "many",
+      "plenty of",
+      "a lot of"
+    ]
+  },
+  {
+    "phrase": "holistic",
+    "severity": 2,
+    "alternatives": [
+      "whole-system",
+      "combined",
+      "across all parts"
+    ]
+  },
+  {
+    "phrase": "transformative",
+    "severity": 2,
+    "alternatives": [
+      "major",
+      "far-reaching",
+      "changed how…"
+    ]
+  },
+  {
+    "phrase": "paradigm",
+    "severity": 2,
+    "alternatives": [
+      "model",
+      "framework",
+      "approach",
+      "standard"
+    ]
+  },
+  {
+    "phrase": "synergy",
+    "severity": 3,
+    "alternatives": [
+      "combined effect",
+      "interaction",
+      "mutual benefit"
+    ]
+  },
+  {
+    "phrase": "nuanced",
+    "severity": 2,
+    "alternatives": [
+      "careful",
+      "qualified",
+      "sensitive to context",
+      "not binary"
+    ]
+  },
+  {
+    "phrase": "utilize",
+    "severity": 2,
+    "alternatives": [
+      "use",
+      "apply",
+      "employ"
+    ]
+  },
+  {
+    "phrase": "utilise",
+    "severity": 2,
+    "alternatives": [
+      "use",
+      "apply",
+      "employ"
+    ]
+  },
+  {
+    "phrase": "facilitate",
+    "severity": 2,
+    "alternatives": [
+      "help",
+      "enable",
+      "make easier",
+      "support"
+    ]
+  },
+  {
+    "phrase": "encompass",
+    "severity": 2,
+    "alternatives": [
+      "include",
+      "cover",
+      "contain"
+    ]
+  },
+  {
+    "phrase": "elucidate",
+    "severity": 3,
+    "alternatives": [
+      "explain",
+      "clarify",
+      "spell out"
+    ]
+  },
+  {
+    "phrase": "endeavor",
+    "severity": 2,
+    "alternatives": [
+      "attempt",
+      "effort",
+      "try"
+    ]
+  },
+  {
+    "phrase": "embark",
+    "severity": 2,
+    "alternatives": [
+      "start",
+      "begin",
+      "set out"
+    ]
+  },
+  {
+    "phrase": "cornerstone",
+    "severity": 3,
+    "alternatives": [
+      "basis",
+      "foundation",
+      "the main support for"
+    ]
+  },
+  {
+    "phrase": "beacon",
+    "severity": 3,
+    "alternatives": [
+      "example",
+      "model",
+      "signal"
+    ]
+  },
+  {
+    "phrase": "bedrock",
+    "severity": 3,
+    "alternatives": [
+      "basis",
+      "foundation",
+      "ground"
+    ]
+  },
+  {
+    "phrase": "interplay",
+    "severity": 3,
+    "alternatives": [
+      "interaction",
+      "relationship",
+      "how X and Y affect each other"
+    ]
+  },
+  {
+    "phrase": "underpinning",
+    "severity": 2,
+    "alternatives": [
+      "basis",
+      "support",
+      "the reasoning behind"
+    ]
+  },
+  {
+    "phrase": "catalyst",
+    "severity": 2,
+    "alternatives": [
+      "trigger",
+      "cause",
+      "driver"
+    ]
+  },
+  {
+    "phrase": "notably",
+    "severity": 1,
+    "alternatives": [
+      "in particular",
+      "especially",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "importantly",
+    "severity": 1,
+    "alternatives": [
+      "more importantly",
+      "the key point is",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "additionally",
+    "severity": 2,
+    "alternatives": [
+      "also",
+      "and",
+      "beyond this",
+      "(delete at sentence start)"
+    ]
+  },
+  {
+    "phrase": "furthermore",
+    "severity": 1,
+    "alternatives": [
+      "also",
+      "and",
+      "moreover is fine once",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "moreover",
+    "severity": 1,
+    "alternatives": [
+      "also",
+      "and",
+      "on top of this",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "consequently",
+    "severity": 1,
+    "alternatives": [
+      "so",
+      "as a result",
+      "which means"
+    ]
+  },
+  {
+    "phrase": "ultimately",
+    "severity": 1,
+    "alternatives": [
+      "in the end",
+      "finally",
+      "the upshot is"
+    ]
+  },
+  {
+    "phrase": "thereby",
+    "severity": 2,
+    "alternatives": [
+      "so",
+      "which",
+      "and so"
+    ]
+  },
+  {
+    "phrase": "arguably",
+    "severity": 2,
+    "alternatives": [
+      "probably",
+      "I would argue",
+      "it seems"
+    ]
+  },
+  {
+    "phrase": "indeed",
+    "severity": 1,
+    "alternatives": [
+      "in fact",
+      "yes —",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "substantial",
+    "severity": 2,
+    "alternatives": [
+      "large",
+      "a lot of",
+      "sizeable"
+    ]
+  },
+  {
+    "phrase": "significant",
+    "severity": 1,
+    "alternatives": [
+      "large",
+      "clear",
+      "meaningful",
+      "statistically significant (only if tested)"
+    ]
+  },
+  {
+    "phrase": "crucially",
+    "severity": 2,
+    "alternatives": [
+      "the key point is",
+      "most importantly",
+      "because of this"
+    ]
+  },
+  {
+    "phrase": "it is important to note that",
+    "severity": 3,
+    "alternatives": [
+      "note that",
+      "one caveat:",
+      "(delete and state it)"
+    ]
+  },
+  {
+    "phrase": "it is worth noting that",
+    "severity": 3,
+    "alternatives": [
+      "note that",
+      "(delete)",
+      "one detail matters here:"
+    ]
+  },
+  {
+    "phrase": "it should be noted that",
+    "severity": 3,
+    "alternatives": [
+      "note that",
+      "(delete)",
+      "keep in mind that"
+    ]
+  },
+  {
+    "phrase": "it is important to note",
+    "severity": 3,
+    "alternatives": [
+      "note that",
+      "(delete)",
+      "one caveat:"
+    ]
+  },
+  {
+    "phrase": "plays a crucial role",
+    "severity": 3,
+    "alternatives": [
+      "matters because…",
+      "drives",
+      "is central to",
+      "explains much of"
+    ]
+  },
+  {
+    "phrase": "plays a pivotal role",
+    "severity": 3,
+    "alternatives": [
+      "is the turning point",
+      "decides",
+      "is central to"
+    ]
+  },
+  {
+    "phrase": "plays a vital role",
+    "severity": 3,
+    "alternatives": [
+      "is necessary for",
+      "keeps X working",
+      "supports"
+    ]
+  },
+  {
+    "phrase": "play a crucial role",
+    "severity": 3,
+    "alternatives": [
+      "matter because…",
+      "drive",
+      "are central to"
+    ]
+  },
+  {
+    "phrase": "in today's fast-paced world",
+    "severity": 3,
+    "alternatives": [
+      "now",
+      "in 2026",
+      "(delete — say what changed)"
+    ]
+  },
+  {
+    "phrase": "in the ever-evolving landscape of",
+    "severity": 3,
+    "alternatives": [
+      "in X",
+      "as X changes",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "ever-evolving",
+    "severity": 3,
+    "alternatives": [
+      "changing",
+      "unstable",
+      "still developing"
+    ]
+  },
+  {
+    "phrase": "navigate the complexities of",
+    "severity": 3,
+    "alternatives": [
+      "work through",
+      "handle the details of",
+      "deal with"
+    ]
+  },
+  {
+    "phrase": "delve into",
+    "severity": 3,
+    "alternatives": [
+      "examine",
+      "test",
+      "look closely at",
+      "work through"
+    ]
+  },
+  {
+    "phrase": "shed light on",
+    "severity": 2,
+    "alternatives": [
+      "explain",
+      "clarify",
+      "show why",
+      "help explain"
+    ]
+  },
+  {
+    "phrase": "pave the way for",
+    "severity": 2,
+    "alternatives": [
+      "make possible",
+      "enable",
+      "set up",
+      "lead to"
+    ]
+  },
+  {
+    "phrase": "serves as a testament to",
+    "severity": 3,
+    "alternatives": [
+      "shows",
+      "is evidence that",
+      "proves"
+    ]
+  },
+  {
+    "phrase": "stands as a testament",
+    "severity": 3,
+    "alternatives": [
+      "shows",
+      "is evidence of",
+      "records"
+    ]
+  },
+  {
+    "phrase": "is a testament to",
+    "severity": 3,
+    "alternatives": [
+      "shows",
+      "is evidence of",
+      "reflects"
+    ]
+  },
+  {
+    "phrase": "a myriad of",
+    "severity": 2,
+    "alternatives": [
+      "many",
+      "a range of",
+      "dozens of"
+    ]
+  },
+  {
+    "phrase": "a plethora of",
+    "severity": 2,
+    "alternatives": [
+      "many",
+      "plenty of",
+      "a lot of"
+    ]
+  },
+  {
+    "phrase": "the realm of",
+    "severity": 3,
+    "alternatives": [
+      "the field of",
+      "in X",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "harness the power of",
+    "severity": 3,
+    "alternatives": [
+      "use",
+      "apply",
+      "draw on"
+    ]
+  },
+  {
+    "phrase": "leverage the power of",
+    "severity": 3,
+    "alternatives": [
+      "use",
+      "apply",
+      "draw on"
+    ]
+  },
+  {
+    "phrase": "unlock the potential of",
+    "severity": 3,
+    "alternatives": [
+      "enable",
+      "make better use of",
+      "develop"
+    ]
+  },
+  {
+    "phrase": "a game-changer",
+    "severity": 3,
+    "alternatives": [
+      "a major change",
+      "the thing that changed X",
+      "significant because…"
+    ]
+  },
+  {
+    "phrase": "cutting-edge",
+    "severity": 2,
+    "alternatives": [
+      "new",
+      "recent",
+      "current",
+      "state of the art (only for methods)"
+    ]
+  },
+  {
+    "phrase": "paradigm shift",
+    "severity": 3,
+    "alternatives": [
+      "fundamental change",
+      "change in how X is done"
+    ]
+  },
+  {
+    "phrase": "at the forefront of",
+    "severity": 2,
+    "alternatives": [
+      "among the first to",
+      "leading",
+      "early in"
+    ]
+  },
+  {
+    "phrase": "a growing body of literature",
+    "severity": 2,
+    "alternatives": [
+      "several studies",
+      "recent work (name it)",
+      "since 2021, X studies have…"
+    ]
+  },
+  {
+    "phrase": "cannot be overstated",
+    "severity": 3,
+    "alternatives": [
+      "matters a great deal",
+      "is the main reason",
+      "(delete and quantify)"
+    ]
+  },
+  {
+    "phrase": "the importance of",
+    "severity": 2,
+    "alternatives": [
+      "(delete — show importance instead)",
+      "why X matters:"
+    ]
+  },
+  {
+    "phrase": "in conclusion",
+    "severity": 2,
+    "alternatives": [
+      "to conclude",
+      "so",
+      "(delete — just conclude)",
+      "the argument comes down to"
+    ]
+  },
+  {
+    "phrase": "in summary",
+    "severity": 2,
+    "alternatives": [
+      "to summarise",
+      "in short",
+      "the short version:"
+    ]
+  },
+  {
+    "phrase": "to sum up",
+    "severity": 2,
+    "alternatives": [
+      "in short",
+      "(delete)",
+      "overall"
+    ]
+  },
+  {
+    "phrase": "taken together",
+    "severity": 2,
+    "alternatives": [
+      "together",
+      "these results suggest",
+      "across all three experiments"
+    ]
+  },
+  {
+    "phrase": "overall",
+    "severity": 1,
+    "alternatives": [
+      "on balance",
+      "in general",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "this essay will explore",
+    "severity": 2,
+    "alternatives": [
+      "this essay examines",
+      "I examine",
+      "(delete — start with the claim)"
+    ]
+  },
+  {
+    "phrase": "in this section, we will",
+    "severity": 2,
+    "alternatives": [
+      "here I",
+      "this section",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "by examining x, we can",
+    "severity": 2,
+    "alternatives": [
+      "examining X shows",
+      "X shows",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "these findings underscore",
+    "severity": 3,
+    "alternatives": [
+      "these results show",
+      "the data suggest",
+      "this means"
+    ]
+  },
+  {
+    "phrase": "these findings highlight",
+    "severity": 3,
+    "alternatives": [
+      "the results show",
+      "this suggests",
+      "the data point to"
+    ]
+  },
+  {
+    "phrase": "further research is needed",
+    "severity": 2,
+    "alternatives": [
+      "a next step is to test…",
+      "we did not test…",
+      "open question:…"
+    ]
+  },
+  {
+    "phrase": "opens up new avenues",
+    "severity": 3,
+    "alternatives": [
+      "makes it possible to test…",
+      "suggests a next experiment:…"
+    ]
+  },
+  {
+    "phrase": "holds great promise",
+    "severity": 2,
+    "alternatives": [
+      "may work for…",
+      "early results suggest…"
+    ]
+  },
+  {
+    "phrase": "a double-edged sword",
+    "severity": 3,
+    "alternatives": [
+      "has costs and benefits",
+      "helps X but hurts Y"
+    ]
+  },
+  {
+    "phrase": "a beacon of hope",
+    "severity": 3,
+    "alternatives": [
+      "a reason for optimism",
+      "the one encouraging sign"
+    ]
+  },
+  {
+    "phrase": "nestled in the heart of",
+    "severity": 3,
+    "alternatives": [
+      "in",
+      "at the centre of",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "breathtaking",
+    "severity": 3,
+    "alternatives": [
+      "striking",
+      "unusually large",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "a diverse array of",
+    "severity": 2,
+    "alternatives": [
+      "a range of",
+      "several",
+      "different kinds of"
+    ]
+  },
+  {
+    "phrase": "commitment to excellence",
+    "severity": 3,
+    "alternatives": [
+      "(delete — describe the practice)",
+      "standards for X"
+    ]
+  },
+  {
+    "phrase": "in an era of",
+    "severity": 2,
+    "alternatives": [
+      "since 2020",
+      "now that",
+      "as X became common"
+    ]
+  },
+  {
+    "phrase": "with the advent of",
+    "severity": 2,
+    "alternatives": [
+      "since X appeared",
+      "after X",
+      "when X arrived"
+    ]
+  },
+  {
+    "phrase": "as technology continues to evolve",
+    "severity": 3,
+    "alternatives": [
+      "as models change",
+      "(delete)",
+      "in the next few years"
+    ]
+  },
+  {
+    "phrase": "in the digital age",
+    "severity": 3,
+    "alternatives": [
+      "online",
+      "since 2010",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "bridging the gap",
+    "severity": 2,
+    "alternatives": [
+      "connect",
+      "link",
+      "reduce the difference between"
+    ]
+  },
+  {
+    "phrase": "more than just",
+    "severity": 2,
+    "alternatives": [
+      "not only",
+      "(delete — say what it is)"
+    ]
+  },
+  {
+    "phrase": "at its core",
+    "severity": 2,
+    "alternatives": [
+      "fundamentally",
+      "the main claim is",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "in essence",
+    "severity": 2,
+    "alternatives": [
+      "in short",
+      "basically",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "needless to say",
+    "severity": 3,
+    "alternatives": [
+      "(delete)",
+      "obviously",
+      "as expected"
+    ]
+  },
+  {
+    "phrase": "one might argue",
+    "severity": 2,
+    "alternatives": [
+      "some argue",
+      "a critic could say",
+      "it could be objected that"
+    ]
+  },
+  {
+    "phrase": "it could be argued",
+    "severity": 2,
+    "alternatives": [
+      "some argue",
+      "one reading is",
+      "a critic could say"
+    ]
+  },
+  {
+    "phrase": "there is no denying that",
+    "severity": 3,
+    "alternatives": [
+      "clearly",
+      "the evidence shows",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "due to the fact that",
+    "severity": 2,
+    "alternatives": [
+      "because",
+      "since",
+      "as"
+    ]
+  },
+  {
+    "phrase": "in order to",
+    "severity": 1,
+    "alternatives": [
+      "to",
+      "so that"
+    ]
+  },
+  {
+    "phrase": "a wide range of",
+    "severity": 2,
+    "alternatives": [
+      "many",
+      "several",
+      "from X to Y"
+    ]
+  },
+  {
+    "phrase": "a variety of",
+    "severity": 2,
+    "alternatives": [
+      "several",
+      "different",
+      "many"
+    ]
+  },
+  {
+    "phrase": "firstly",
+    "severity": 2,
+    "alternatives": [
+      "first",
+      "to begin with",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "secondly",
+    "severity": 2,
+    "alternatives": [
+      "second",
+      "next",
+      "then"
+    ]
+  },
+  {
+    "phrase": "thirdly",
+    "severity": 2,
+    "alternatives": [
+      "third",
+      "finally",
+      "last"
+    ]
+  },
+  {
+    "phrase": "last but not least",
+    "severity": 3,
+    "alternatives": [
+      "finally",
+      "and one more thing",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "on the one hand",
+    "severity": 1,
+    "alternatives": [
+      "one view is",
+      "some argue",
+      "(delete if no 'on the other hand')"
+    ]
+  },
+  {
+    "phrase": "on the other hand",
+    "severity": 1,
+    "alternatives": [
+      "but",
+      "the counter-argument is",
+      "yet"
+    ]
+  },
+  {
+    "phrase": "in addition",
+    "severity": 1,
+    "alternatives": [
+      "also",
+      "and",
+      "beyond this"
+    ]
+  },
+  {
+    "phrase": "it is worth mentioning",
+    "severity": 3,
+    "alternatives": [
+      "note that",
+      "(delete)",
+      "one more point:"
+    ]
+  },
+  {
+    "phrase": "as previously mentioned",
+    "severity": 3,
+    "alternatives": [
+      "as noted above",
+      "(delete)",
+      "earlier I argued…"
+    ]
+  },
+  {
+    "phrase": "the fact that",
+    "severity": 1,
+    "alternatives": [
+      "that",
+      "(rewrite the clause)"
+    ]
+  },
+  {
+    "phrase": "very important",
+    "severity": 2,
+    "alternatives": [
+      "important",
+      "critical to X",
+      "the part that matters"
+    ]
+  },
+  {
+    "phrase": "extremely",
+    "severity": 1,
+    "alternatives": [
+      "very",
+      "unusually",
+      "(delete — use a number)"
+    ]
+  },
+  {
+    "phrase": "highly",
+    "severity": 1,
+    "alternatives": [
+      "very",
+      "(delete — use a number)"
+    ]
+  },
+  {
+    "phrase": "significantly improve",
+    "severity": 2,
+    "alternatives": [
+      "improve by 12%",
+      "raise",
+      "cut"
+    ]
+  },
+  {
+    "phrase": "robust and comprehensive",
+    "severity": 3,
+    "alternatives": [
+      "reliable",
+      "covers all of X",
+      "stable across Y"
+    ]
+  },
+  {
+    "phrase": "in the modern era",
+    "severity": 3,
+    "alternatives": [
+      "now",
+      "since 2020",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "serve as a foundation",
+    "severity": 2,
+    "alternatives": [
+      "underpin",
+      "support",
+      "is the basis for"
+    ]
+  },
+  {
+    "phrase": "sheds light on the importance of",
+    "severity": 3,
+    "alternatives": [
+      "explains why X matters",
+      "shows why"
+    ]
+  },
+  {
+    "phrase": "the key to success",
+    "severity": 3,
+    "alternatives": [
+      "what decides success",
+      "the main factor is"
+    ]
+  },
+  {
+    "phrase": "a deeper understanding of",
+    "severity": 2,
+    "alternatives": [
+      "a clearer picture of",
+      "knowing how X works"
+    ]
+  },
+  {
+    "phrase": "this highlights the need for",
+    "severity": 3,
+    "alternatives": [
+      "so we need",
+      "which means X should"
+    ]
+  },
+  {
+    "phrase": "it is essential to",
+    "severity": 2,
+    "alternatives": [
+      "we must",
+      "X has to",
+      "the method needs to"
+    ]
+  },
+  {
+    "phrase": "it is clear that",
+    "severity": 2,
+    "alternatives": [
+      "clearly",
+      "the data show",
+      "(delete)"
+    ]
+  },
+  {
+    "phrase": "not only",
+    "severity": 2,
+    "alternatives": [
+      "and",
+      "as well as",
+      "(rewrite as two clauses)"
+    ]
+  },
+  {
+    "phrase": "but also",
+    "severity": 2,
+    "alternatives": [
+      "and",
+      "as well as",
+      "and … too"
+    ]
+  },
+  {
+    "phrase": "dive into",
+    "severity": 2,
+    "alternatives": [
+      "look at",
+      "examine",
+      "start with",
+      "work through"
+    ]
+  },
+  {
+    "phrase": "deep dive",
+    "severity": 3,
+    "alternatives": [
+      "close reading",
+      "detailed analysis",
+      "a full section on X"
+    ]
+  },
+  {
+    "phrase": "unpack",
+    "severity": 2,
+    "alternatives": [
+      "explain",
+      "break down",
+      "set out",
+      "analyse"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "generated": "2026-10-28",
+  "provenance_note": "SEED baselines for the detector's continuous z-scores. median/MAD pairs are hand-anchored to the published human ranges (sentence CV 0.40-0.55; transition share 20-35%) and to the current samples corpus. Regenerate with `acadwrite bench` once the local corpus exists (tasks/TASK-09.md). Scoring: z = (x - median) / (1.4826 * MAD); contribution = weight * clamp(z / 3, 0, 1) for direction=high features, and weight * clamp(-z / 3, 0, 1) for direction=low features. For median-0 count features use contribution = weight * clamp(x / 3, 0, 1) (a MAD of 1 with median 0 makes z degenerate). Total is clamped to 0-100. Bands stay 25/45/70. Every span is assigned to exactly ONE feature (priority: phrase_dictionary > copula_avoidance > participle_tail > negative_parallelism > transition_marker > opener_repetition; a span claimed by a higher-priority feature is removed from all lower-priority ones).",
+  "features": {
+    "phrase_hits_weighted_per_150": {"median": 2, "mad": 2, "weight": 40, "direction": "high", "span_output": true},
+    "sentence_cv": {"median": 0.475, "mad": 0.075, "weight": 20, "direction": "low", "span_output": false, "minimum_sentences": 12},
+    "opener_top_pct": {"median": 8, "mad": 3, "weight": 15, "direction": "high", "span_output": true},
+    "transitions_marker_pct": {"median": 25, "mad": 8, "weight": 10, "direction": "high", "span_output": true},
+    "copula_per_1000": {"median": 0, "mad": 1, "weight": 9, "direction": "high", "span_output": true},
+    "participle_per_1000": {"median": 0, "mad": 1, "weight": 8, "direction": "high", "span_output": true},
+    "negpar_per_1000": {"median": 0, "mad": 1, "weight": 6, "direction": "high", "span_output": true},
+    "emdash_per_250": {"median": 0.5, "mad": 0.5, "weight": 4, "direction": "high", "span_output": false},
+    "para_cv": {"median": 0.5, "mad": 0.1, "weight": 6, "direction": "low", "span_output": false, "minimum_paragraphs": 6},
+    "freq_top1000_pct": {"median": 65, "mad": 6, "weight": 8, "direction": "high", "span_output": false, "coverage_gate": 0.85}
+  },
+  "output_contract": {
+    "score_label": "stylistic AI-likeness",
+    "caveat_inline": "Stylistic AI-likeness is a revision signal, not evidence of authorship. It cannot distinguish AI generation from AI polishing, editing, or L2 academic style. Independent benchmarks show real detectors misclassify human text at high rates (61.3% false positives for non-native English writers, Liang et al. 2023).",
+    "verdicts": ["low", "moderate", "high", "very high", "insufficient evidence"],
+    "insufficient_when": ["fewer than 5 sentences", "fewer than 100 words"],
+    "spans_required": "top spans list: every span carries text, line, feature name, its z-score (or raw count for median-0 features), and its contribution points. A document may be 'mixed' - report per-paragraph bands for documents with >=3 paragraphs."
+  }
+}

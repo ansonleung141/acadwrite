@@ -1,0 +1,174 @@
+{
+ "schema_version": 2,
+ "status": "SEED TABLE. Edges come from published anchors, not from a local corpus. Do not tighten any edge or enable any FAIL edge until data/bands-candidates.json (acadwrite bench) has been reviewed by Anson.",
+ "decision_rule": {
+  "INSUFFICIENT": "fewer than min_words_verdict prose words: rows are shown, no verdict (exit 3)",
+  "FAIL": "any scored row FAIL (only rows with fail_enabled can FAIL), or detector band high/very high, or warn_rows_to_fail or more scored rows WARN (exit 2)",
+  "WARN": "1 or more scored rows WARN (exit 1)",
+  "PASS": "every scored row PASS or n/a and detector band low/moderate (exit 0)"
+ },
+ "min_words_verdict": 100,
+ "min_words_register": 300,
+ "warn_rows_to_fail": 4,
+ "cells": {
+  "essay_fulltext": {
+   "readability_fre": {
+    "label": "Flesch Reading Ease",
+    "value_key": "fre",
+    "warn": [
+     18.0,
+     46.2
+    ],
+    "fail": [
+     12.2,
+     52.0
+    ],
+    "fail_enabled": false,
+    "report_only": false,
+    "provenance": "published_seed",
+    "source": "Yeung et al. 2018 full text 32.11 +/- 8.56; WARN = mean +/- 1.645 SD, FAIL = +/- 2.326 SD"
+   },
+   "sentence_mean": {
+    "label": "mean sentence length",
+    "value_key": "asl",
+    "warn": [
+     15.8,
+     24.8
+    ],
+    "fail": [
+     13.9,
+     26.7
+    ],
+    "fail_enabled": true,
+    "report_only": false,
+    "provenance": "published_seed",
+    "source": "Yeung et al. 2018 full text 20.31 +/- 2.74"
+   },
+   "sentence_sd": {
+    "label": "sentence-length SD",
+    "value_key": "sentence_sd",
+    "warn": [
+     6.0,
+     16.0
+    ],
+    "fail": null,
+    "fail_enabled": false,
+    "report_only": false,
+    "provenance": "published_seed",
+    "source": "Tate et al. 2024 DESSLd 10.23 (high) / 10.62 (low): SD does not separate quality, kept wide"
+   },
+   "register_hedges": {
+    "label": "hedges per 1000 words",
+    "value_key": "hedges_per_1000",
+    "warn": [
+     0.0,
+     35.0
+    ],
+    "fail": null,
+    "fail_enabled": false,
+    "report_only": false,
+    "provenance": "published_seed",
+    "source": "Hyland 1998: discipline means 8.2-20.0; floor 0 because method/results sections legitimately hedge little"
+   },
+   "register_nominalization": {
+    "label": "nominalizations per 1000",
+    "value_key": "nomz_per_1000",
+    "warn": [
+     30.0,
+     180.0
+    ],
+    "fail": null,
+    "fail_enabled": false,
+    "report_only": false,
+    "provenance": "published_seed",
+    "source": "Al-Adeimi 2017 (92 academic vs 56 other); Sarani & Talati-Baghsiahi 2015 (117-136 in RA abstracts)"
+   },
+   "cohesion_transitions": {
+    "label": "% sentences with explicit marker",
+    "value_key": "transitions_pct",
+    "warn": [
+     10.0,
+     45.0
+    ],
+    "fail": null,
+    "fail_enabled": false,
+    "report_only": false,
+    "provenance": "derived",
+    "source": "observed: RA introduction 24.4%, AI text 40%; upper edge is a mechanical-transition guardrail"
+   }
+  },
+  "report_fulltext": {
+   "inherits": "essay_fulltext"
+  },
+  "lab_fulltext": {
+   "inherits": "essay_fulltext",
+   "register_hedges": {
+    "report_only": true
+   },
+   "register_nominalization": {
+    "report_only": true
+   },
+   "cohesion_transitions": {
+    "report_only": true
+   }
+  },
+  "abstract": {
+   "inherits": "essay_fulltext",
+   "readability_fre": {
+    "warn": [
+     0.0,
+     39.0
+    ],
+    "fail": null,
+    "source": "Yeung et al. 2018 abstracts 15.70 +/- 14.11 (SD too wide for a FAIL edge)"
+   },
+   "sentence_mean": {
+    "warn": [
+     14.0,
+     33.2
+    ],
+    "fail": [
+     10.0,
+     37.1
+    ],
+    "source": "Yeung et al. 2018 abstracts 23.56 +/- 5.83"
+   },
+   "sentence_sd": {
+    "warn": [
+     4.0,
+     18.0
+    ]
+   },
+   "register_hedges": {
+    "report_only": true
+   },
+   "register_nominalization": {
+    "report_only": true
+   },
+   "cohesion_transitions": {
+    "report_only": true
+   }
+  },
+  "intro": {
+   "inherits": "essay_fulltext"
+  },
+  "methods": {
+   "inherits": "essay_fulltext",
+   "cohesion_transitions": {
+    "report_only": true
+   }
+  },
+  "results": {
+   "inherits": "essay_fulltext",
+   "cohesion_transitions": {
+    "report_only": true
+   }
+  },
+  "discussion": {
+   "inherits": "essay_fulltext"
+  },
+  "conclusion": {
+   "inherits": "essay_fulltext"
+  }
+ }
+}

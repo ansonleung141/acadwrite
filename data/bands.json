@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "generated": "2026-10-28",
+  "provenance_note": "SEED TABLE, not final calibration. All cells seeded from published anchors: Yeung et al. 2018 (Front Hum Neurosci 12:308, n=100 most-cited papers) for readability/ASL mean+SD; Hyland 1998 for hedge rates; Al-Adeimi 2017 + Sarani 2015 for nominalization; Tate et al. 2024 for connectives. WARN edges = published mean +/- 1.645 SD (q05-q95); FAIL edges = published mean +/- 2.326 SD (q01-q99). provenance=published_seed means one published anchor (n=1 study): edges MUST NOT be tightened until a local corpus of >=30 human documents per cell exists and data/bands-candidates.json has been reviewed (see tasks/TASK-09.md). fail_enabled=false rows can never FAIL a document at seed - they may WARN only. This is deliberate: at seed strength, only the AI-style detector can hard-fail a document.",
+  "decision_rule": {
+    "PASS": "zero scored rows WARN or FAIL, and detector band is low or moderate",
+    "WARN": "between 1 and 3 scored rows WARN (inclusive), no scored row FAIL, and detector band is low or moderate",
+    "FAIL": "any scored row with fail_enabled=true lands outside its FAIL edges, OR >=4 scored rows WARN, OR detector band is high or very high",
+    "INSUFFICIENT": "text has fewer than 100 words or fewer than 5 sentences (exit 3)",
+    "PARSE_ERROR": "text has no words at all (exit 4)"
+  },
+  "families": {
+    "readability": ["readability_fre", "readability_agl"],
+    "sentence_structure": ["sentence_structure_asl", "sentence_structure_sd"],
+    "register": ["register_hedges", "register_nominalization"],
+    "cohesion": ["cohesion_transitions"]
+  },
+  "informational_constructs": [
+    "readability_fkgl", "readability_fog", "readability_smog", "readability_cli", "readability_ari",
+    "sentence_cv", "sentence_pct_over_30", "sentence_pct_under_10", "sentence_length_sd",
+    "lexical_mtld", "lexical_hdd", "lexical_ttr", "awl_coverage", "passive_pct"
+  ],
+  "cells": {
+    "essay_fulltext": {
+      "inherits": null,
+      "readability_fre": {"label": "Flesch Reading Ease", "value_key": "fre", "warn": [18.0, 46.2], "fail": [12.2, 52.0], "fail_enabled": false, "provenance": "published_seed", "source": "Yeung 2018 Table 2 full text (32.11+/-8.56)"},
+      "readability_agl": {"label": "Average Grade Level (mean of FKGL/Fog/SMOG/CLI/ARI)", "value_key": "agl", "warn": [11.5, 17.0], "fail": [10.4, 18.1], "fail_enabled": false, "provenance": "published_seed", "source": "Yeung 2018 full text AGL 14.22+/-1.66"},
+      "sentence_structure_asl": {"label": "mean sentence length (words)", "value_key": "asl", "warn": [15.8, 24.8], "fail": [13.9, 26.7], "fail_enabled": true, "provenance": "published_seed", "source": "Yeung 2018 full text ASL 20.31+/-2.74"},
+      "sentence_structure_sd": {"label": "sentence-length SD (words)", "value_key": "sentence_length_sd", "warn": [6.0, 16.0], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "Tate et al. 2024 DESSLd 10.23/10.62; deliberately wide until corpus"},
+      "register_hedges": {"label": "hedges per 1000 words", "value_key": "hedges_per_1000", "warn": [0, 35], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "Hyland 1998 discipline spread 8.2-20.0; lower bound 0 because descriptive/procedural sections legitimately hedge less"},
+      "register_nominalization": {"label": "nominalizations (strict) per 1000 words", "value_key": "nomz_strict_per_1000", "warn": [30, 180], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "Al-Adeimi 2017 (92), Sarani 2015 (117-136)"},
+      "cohesion_transitions": {"label": "% sentences with explicit marker", "value_key": "transitions_pct", "warn": [10, 45], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "observed RA intro 24.4% vs AI text 40%; upper edge is an AI-style guardrail"}
+    },
+    "report_fulltext": {
+      "inherits": "essay_fulltext",
+      "notes": "identical to essay_fulltext at seed"
+    },
+    "lab_fulltext": {
+      "inherits": "essay_fulltext",
+      "notes": "voice mode as data: register and cohesion rows are REPORT-ONLY in the lab cell and never enter the verdict",
+      "register_hedges": {"label": "hedges per 1000 words", "value_key": "hedges_per_1000", "warn": [0, 35], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "lab register: report vs target genre, exempt from verdict"},
+      "register_nominalization": {"label": "nominalizations (strict) per 1000 words", "value_key": "nomz_strict_per_1000", "warn": [30, 180], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "lab register: report vs target genre, exempt from verdict"},
+      "cohesion_transitions": {"label": "% sentences with explicit marker", "value_key": "transitions_pct", "warn": [10, 45], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "lab register: report vs target genre, exempt from verdict"}
+    },
+    "abstract": {
+      "inherits": null,
+      "notes": "abstracts are categorically outside full-text bands: at the published abstract mean, 5 of 6 classic indices fail full-text bands (Li 2023)",
+      "readability_fre": {"label": "Flesch Reading Ease", "value_key": "fre", "warn": [0.0, 39.0], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "Yeung 2018 abstract 15.70+/-14.11; SD 14.11 is too wide for FAIL edges, lower edge clamped at 0"},
+      "readability_agl": {"label": "Average Grade Level (mean of FKGL/Fog/SMOG/CLI/ARI)", "value_key": "agl", "warn": [12.5, 21.8], "fail": [10.6, 23.7], "fail_enabled": false, "provenance": "published_seed", "source": "Yeung 2018 abstract AGL 17.15+/-2.81"},
+      "sentence_structure_asl": {"label": "mean sentence length (words)", "value_key": "asl", "warn": [14.0, 33.2], "fail": [10.0, 37.1], "fail_enabled": true, "provenance": "published_seed", "source": "Yeung 2018 abstract ASL 23.56+/-5.83"},
+      "sentence_structure_sd": {"label": "sentence-length SD (words)", "value_key": "sentence_length_sd", "warn": [6.0, 18.0], "fail": null, "fail_enabled": false, "provenance": "published_seed", "source": "wide until corpus; abstracts carry more long sentences (Li 2023)"},
+      "register_hedges": {"label": "hedges per 1000 words", "value_key": "hedges_per_1000", "warn": [0, 35], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "no published abstract hedge anchor"},
+      "register_nominalization": {"label": "nominalizations (strict) per 1000 words", "value_key": "nomz_strict_per_1000", "warn": [30, 180], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "no published abstract anchor; 20.3% AWL suggests upper ranges"},
+      "cohesion_transitions": {"label": "% sentences with explicit marker", "value_key": "transitions_pct", "warn": [10, 45], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "observed structured abstract 5.6%; too variable to score"}
+    },
+    "intro": {"inherits": "essay_fulltext", "notes": "full-text anchor applied to a section cell; refine with local corpus"},
+    "methods": {"inherits": "essay_fulltext", "notes": "methods sections are procedural: transitions are report-only here", "cohesion_transitions": {"label": "% sentences with explicit marker", "value_key": "transitions_pct", "warn": [10, 45], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "methods use numbered steps, not discourse markers"}},
+    "results": {"inherits": "essay_fulltext", "notes": "results sections report transformed data: transitions are report-only here", "cohesion_transitions": {"label": "% sentences with explicit marker", "value_key": "transitions_pct", "warn": [10, 45], "fail": null, "fail_enabled": false, "report_only": true, "provenance": "published_seed", "source": "results narration carries few discourse markers by design"}},
+    "discussion": {"inherits": "essay_fulltext", "notes": "hedging and connectives belong in discussion; scored"},
+    "conclusion": {"inherits": "essay_fulltext", "notes": "full-text anchor applied to a section cell; refine with local corpus"}
+  }
+}
