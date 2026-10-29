@@ -22,7 +22,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from acadwrite import DATA_DIR, __version__
-from acadwrite import citecheck, detect, docx, guard, humanize, metrics, qa, scaffold
+from acadwrite import bench, citecheck, detect, docx, guard, humanize, metrics, qa, scaffold
 
 
 def _read(path):
@@ -169,6 +169,23 @@ def cmd_citecheck(a):
     sys.exit(code)
 
 
+def cmd_bench(a):
+    if not os.path.isdir(a.corpus):
+        sys.stderr.write("acadwrite: error: corpus directory not found: %s\n" % a.corpus)
+        sys.exit(3)
+    if a.action == "stats":
+        print(json.dumps(bench.stats(a.corpus), indent=2))
+    elif a.action == "bands":
+        if not a.out:
+            sys.stderr.write("acadwrite: error: bench bands needs an OUT path\n")
+            sys.exit(2)
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(bench.candidate_bands(a.corpus), f, indent=1)
+        print("candidate bands written to %s (review before use)" % a.out)
+    else:
+        print(json.dumps(bench.false_alarm(a.corpus), indent=2))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="acadwrite",
@@ -211,6 +228,12 @@ def main(argv=None):
     p_c.add_argument("--offline", action="store_true")
     p_c.add_argument("--json", action="store_true")
     p_c.set_defaults(fn=cmd_citecheck)
+
+    p_b = sub.add_parser("bench", help="corpus stats, candidate bands, false-alarm rate")
+    p_b.add_argument("action", choices=["stats", "bands", "alarm"])
+    p_b.add_argument("corpus")
+    p_b.add_argument("out", nargs="?")
+    p_b.set_defaults(fn=cmd_bench)
 
     a = parser.parse_args(argv)
     a.fn(a)
