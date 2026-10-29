@@ -74,6 +74,15 @@ phrases.json). All sources cited inline in those files.
 
 ## Changelog
 
+**2.1.1** — PolyU ELC/EWR reference added (references/polyu-elc.md): essay and
+report section moves, the ten academic-style rules (tentative language, no
+you/we, no contractions or rhetorical questions, connector caution), synthesis
+(thesis/anti-thesis), APA in-text and bibliography conventions, report tense
+table, instruction words, and a pre-submission audit. The skill now records the
+style authority at P0, uses a general statement opening at P2, applies ELC
+register checks at P5 and runs the PolyU audit at P9 for EWR-assessed work.
+T21 audit prompt added. The assignment brief still overrides ELC guidance.
+
 **2.1.0** — first open-corpus calibration review (calibration/REPORT-2026-10-29.md).
 The corpus (Europe PMC OA journal prose + PERSUADE 2.0 essays) is not the
 target genre, so WARN edges were left unchanged and its percentiles were

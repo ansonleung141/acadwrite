@@ -1,7 +1,7 @@
 ---
 name: academic-writing
 description: "Use when writing or checking academic essays/reports/labs."
-version: 2.1.0
+version: 2.1.1
 author: Hermes Agent (built for Anson)
 license: MIT
 metadata:
@@ -48,8 +48,11 @@ after Anson reviews `acadwrite bench bands` output.
 ## Workflow
 
 **P0 Intake.** Fill 00-brief.md: assignment prompt, rubric, word limit,
-citation style, deadline, genre (essay/report/lab). Ask Anson only for what
-is not derivable from the course files.
+citation style, deadline, genre (essay/report/lab), and the **style
+authority** — the department brief wins, then the ELC/EWR guide if the
+subject is EWR-assessed, then the skill defaults (references/polyu-elc.md).
+Record the instruction word (analyse, evaluate, discuss, justify, …) and what
+it demands. Ask Anson only for what is not derivable from the course files.
 
 **P1 Research.** Real sources only (library DBs, arXiv, course texts). One
 `## S<n> Author (Year)` block per source in 01-research-notes.md with the
@@ -64,8 +67,10 @@ to the right paper). citecheck proves the quote is in YOUR notes; it does
 not audit the source itself — do that with T06 before P5.
 
 **P2 Outline.** Thesis/aim + argument map (claim → evidence → warrant) or
-IMRaD plan in 02-outline.md, plus a terminology ledger. Anson signs off for
-graded work.
+IMRaD plan in 02-outline.md, plus a terminology ledger. For PolyU essays the
+opening is a **general statement** — not a rhetorical question or an anecdote
+(CILL); the introduction defines key terms and ends with a roadmap. Anson
+signs off for graded work.
 
 **P3 Draft.** Section by section with the T04 drafters in
 references/prompts.md, using the v2 pin (references/prompts.md, "PIN v2";
@@ -98,8 +103,13 @@ deleted: undo that edit. (Exit 2 can also mean a file or flag was
 unreadable — check stderr.) Stop when a pass makes no rubric-relevant
 change. Voice rules govern
 texture only; claim-evidence-warrant, causal hedges and load-bearing
-transitions always stay. Fix all grammar and spelling — never copy his
-errors.
+transitions always stay. PolyU ELC register checks for ELC/EWR-assessed work
+(references/polyu-elc.md): no contractions; no *you/we* addressing the reader;
+no rhetorical questions; tentative language for uncertain claims
+(*may/might/appears/seems*; avoid *always/every*); *furthermore/moreover* only
+when the next point really is more important, otherwise *In addition/Also*;
+*besides* is informal; avoid a series of short, disconnected sentences.
+Fix all grammar and spelling — never copy his errors.
 
 **P6 Quality gate.** `acadwrite qa FILE --genre <genre> [--section <s>]` per
 section, then the whole document (`--genre` only). Scored rows depend on the
@@ -136,13 +146,18 @@ the first citation for 3+ authors; Harvard: the course's named variant).
 Mechanics sweep (≤1 error per page for the top band).
 
 **P9 Final QA + delivery.** `acadwrite qa` exit 0 or accepted WARNs (each
-with a one-line reason in the changelog); read aloud once; deliver the
+with a one-line reason in the changelog); for ELC/EWR-assessed work run the
+PolyU pre-submission audit (references/polyu-elc.md §9) and record any
+departure from the department brief; read aloud once; deliver the
 document, the changelog, and an AI-use statement from
 references/ai-use-statement.md for Anson to edit and include where the
 course requires it.
 
 ## Rules that apply in every phase
 
+- Style precedence: the assignment brief/department sheet wins, then the ELC
+  EWR guide if the subject is EWR-assessed, then this skill's defaults; the
+  voice profile governs texture only (references/polyu-elc.md).
 - Source-lock: cite only what is in the notes; mark anything else
   [NOT IN SOURCES] and resolve it before it reaches the draft.
 - Numbers, formulas, table rows and identifiers must survive every pass:
@@ -190,7 +205,9 @@ can defend out loud.
   hard FAIL edge (mean sentence length) is a gross-deviation guard at 40.
 
 ## References
-- references/prompts.md — prompt library (T01–T20); PIN v2 at the top
+- references/prompts.md — prompt library (T01–T21); PIN v2 at the top
+- references/polyu-elc.md — PolyU ELC/EWR conventions: essay and report
+  moves, academic-style rules, synthesis, APA referencing, pre-submission audit
 - references/voice-anson.md — Anson's voice patterns + voice-matched rewrite prompt
 - references/ai-use-statement.md — AI-use disclosure template
 - references/craft.md — process, CARS/IMRaD, tense per section, citation styles, move templates

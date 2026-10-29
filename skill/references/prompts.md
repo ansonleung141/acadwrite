@@ -7,7 +7,7 @@
 | **Version** | 2.0 (PIN v2, T19, T20 added) |
 | **Audience** | Undergraduate students (STEM and general subjects), writing in English |
 | **Scope** | Essays, literature reviews, lab reports, research reports, dissertations (3,000–15,000 words) |
-| **Contents** | 12 numbered templates, 20 complete prompts (PIN v2, T19, T20), 15 documented pitfalls, 4 appendices |
+| **Contents** | 12 numbered templates, 21 complete prompts (PIN v2, T19–T21), 15 documented pitfalls, 4 appendices |
 | **Document type** | Working reference. Every prompt below is complete and pasteable as-is. |
 
 ---
@@ -153,6 +153,7 @@ Run the stages in order. Each stage's output is the next stage's input.
 | 7. Compress | **T07** Concision | Tighter text, change log | Word count inside budget, no hedges lost |
 | 8. Polish | **T08** Register | Clean academic prose | No meaning changes in the log |
 | 9. Naturalize | **T09** De-AI pass | Voice-consistent prose | Read aloud; nothing sounds unlike you |
+| 9b. Audit | **T21** PolyU ELC audit | PASS/FIX list per style item | Every FIX either fixed or accepted with a reason |
 | — | **T10** Style transfer | Voice-matched text | Optional; use if you have writing samples |
 | — | **T11** Revision loop | Multi-round revision | Optional; use for high-stakes sections |
 | — | **T12** Title & abstract | Final front matter | Written last, always |
@@ -184,6 +185,7 @@ Run the stages in order. Each stage's output is the next stage's input.
 | T12 | Title & Abstract | Everything else is finished | 3 titles + abstract |
 | T19 | Pin Compliance Check | After every drafted section | MET/BROKEN report + quoted evidence |
 | T20 | Global Coherence Controller | Assembled draft, before critique | Ranked global fix list |
+| T21 | PolyU ELC Audit | Before submission, ELC/EWR-assessed work | PASS/FIX list by style item |
 
 ---
 
@@ -2187,6 +2189,34 @@ sentence-level style.
 <draft>{{DRAFT}}</draft>
 ````
 
+## T21 · PolyU ELC academic-style and checklist audit
+
+Run before submission when the subject is ELC/EWR-assessed. It checks the
+PolyU-specific rules that `acadwrite qa` does not (see
+references/polyu-elc.md).
+
+````text
+You are auditing a draft against PolyU ELC requirements. Do not rewrite it.
+For each item answer PASS, FIX or N/A, and quote the exact words that decide it:
+
+1. OPENING — starts with a general statement, not a rhetorical question or an anecdote.
+2. INTRODUCTION — identifies the topic, defines key terms, and previews the organisation.
+3. PARAGRAPHS — each body paragraph has a topic sentence with a point of view, followed by reasoning or evidence; each main point has its own paragraph.
+4. SYNTHESIS — opposing views are summarised fairly before the writer's judgement.
+5. HEDGING — uncertain claims use may/might/appears/seems; no always/every overgeneralisation.
+6. PERSON — no you/we/I addressing the reader, unless the brief explicitly allows it.
+7. FORMALITY — no contractions, no rhetorical questions, no informal phrasal verbs, no "besides".
+8. CONNECTORS — furthermore/moreover only where the next point is genuinely more important; otherwise In addition/Also.
+9. REFERENCES — every quote, summary and paraphrase carries author, year and page; the bibliography is alphabetical in the required style.
+10. CONCLUSION — restates the question, summarises the argument, states the overall view.
+11. BRIEF — word limit, layout and section order match the assignment brief.
+
+End with: FIX LIST (ranked, most damaging first) and a one-line verdict.
+
+<draft>{{DRAFT}}</draft>
+<brief>{{BRIEF}}</brief>
+````
+
 ---
 
 # Sources
@@ -2213,5 +2243,5 @@ All sources consulted during the preparation of this library. Inline markers in 
 
 ---
 
-*End of library. 12 templates, 20 complete prompts, 15 pitfalls, 4 appendices.*
+*End of library. 12 templates, 21 complete prompts, 15 pitfalls, 4 appendices.*
 
