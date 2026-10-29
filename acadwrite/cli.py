@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import zipfile
+from xml.etree import ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -40,6 +41,10 @@ def _read(path):
         sys.stderr.write("acadwrite: error: file is not valid UTF-8 text: %s\n" % path)
     except (zipfile.BadZipFile, KeyError):
         sys.stderr.write("acadwrite: error: not a readable .docx file: %s\n" % path)
+    except ET.ParseError:
+        sys.stderr.write("acadwrite: error: .docx has malformed XML: %s\n" % path)
+    except OSError as exc:
+        sys.stderr.write("acadwrite: error: cannot read %s: %s\n" % (path, exc))
     sys.exit(2)
 
 
@@ -155,7 +160,11 @@ def cmd_guard(a):
 
 def cmd_citecheck(a):
     online = not a.offline and os.environ.get("ACADWRITE_OFFLINE") != "1"
-    findings = citecheck.check_project(a.project, online=online)
+    try:
+        findings = citecheck.check_project(a.project, online=online)
+    except citecheck.ProjectError as exc:
+        sys.stderr.write("citecheck: %s\n" % exc)
+        sys.exit(3)
     code = citecheck.exit_code(findings)
     if a.json:
         print(json.dumps({"findings": findings, "exit_code": code}, indent=2))

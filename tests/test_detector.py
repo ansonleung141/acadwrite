@@ -70,3 +70,18 @@ def test_contribution_is_continuous_and_bounded():
 
 def test_caveat_is_inline():
     assert "not evidence of authorship" in D.analyse(read_sample("test_ai"))["caveat"]
+
+
+# --------------------------------------------------- negative parallelism live
+def test_negative_parallelism_is_detected_and_attributed():
+    text = ("The tool is not only fast but also accurate. " * 3).strip()
+    result = D.analyse(text)
+    assert result["neg_parallelism"] == 3
+    assert sum(1 for s in result["spans"] if s["feature"] == "negative_parallelism") == 3
+
+
+def test_span_line_numbers_match_the_source_file():
+    text = "# Heading\n\n" + "This is a test sentence. " * 12 + "\n\nThis serves as a baseline."
+    result = D.analyse(text)
+    span = [s for s in result["spans"] if s["feature"] == "copula_avoidance"][0]
+    assert text.splitlines()[span["line"] - 1].strip().startswith("This serves as")

@@ -198,3 +198,17 @@ def test_length_sensitive_rows_are_na_below_the_register_floor():
     for label in ("MTLD", "HD-D", "AWL coverage %", "hedges per 1000 words",
                   "nominalizations per 1000", "% sentences with explicit marker"):
         assert by_label[label]["status"] == "n/a", label
+
+
+# ----------------------------------------------------- hand-edited band tables
+def test_cell_metadata_and_missing_constructs_do_not_crash_the_gate():
+    table = bands()
+    table["cells"]["custom"] = {
+        "n_docs": 12,
+        "sentence_mean": dict(table["cells"]["essay_fulltext"]["sentence_mean"]),
+    }
+    cell = qa.resolve_cell(table, "custom")
+    assert "n_docs" not in cell and "sentence_mean" in cell
+    result = qa.evaluate(read_sample("sample_academic"), section="custom", bands=table)
+    missing = [r for r in result["rows"] if r["construct"] and r["construct"] != "sentence_mean"]
+    assert all(r["status"] in ("INFO", "n/a") for r in missing)

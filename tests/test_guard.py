@@ -52,3 +52,36 @@ def test_cli_exit_codes(tmp_path):
                                     cwd=ROOT, capture_output=True, text=True).returncode
     assert run(str(before), str(before)) == 0
     assert run(str(before), str(after)) == 2
+
+
+# ------------------------------------------------ formatting edits are clean
+def test_number_reformatting_is_clean():
+    before = "The value was 0.5 with 1,000 samples and 50 % yield."
+    after = "The value was .5 with 1000 samples and 50% yield."
+    assert G.check(before, after)["clean"]
+
+
+def test_citation_merge_is_clean():
+    assert G.check("See [1], [2] for details.", "See [1, 2] for details.")["clean"]
+
+
+def test_author_year_punctuation_is_clean():
+    assert G.check("(Smith, 2020) argues this.", "(Smith 2020) argues this.")["clean"]
+
+
+def test_punctuation_edit_near_a_year_is_clean():
+    before = "In 2023 the sample was heated."
+    after = "In 2023, the sample was heated."
+    assert G.check(before, after)["clean"]
+
+
+def test_legitimate_new_paragraph_is_clean():
+    addition = ("A limitation of this study is the small sample, which limits "
+                "generalisability to other cohorts and settings.")
+    assert G.check(BASE, BASE + "\n\n" + addition)["clean"]
+
+
+def test_deleting_most_of_the_text_is_caught():
+    kept = BASE.split("\n\n")[0]
+    result = G.check(BASE, kept)
+    assert any(f.startswith("TEXT LOSS") for f in result["drift"]["findings"])

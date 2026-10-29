@@ -21,6 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 SKILL_DIR = os.path.expanduser("~/.hermes/skills/productivity/academic-writing")
+SKILL_BACKUP = os.path.expanduser("~/.hermes/skills-backups/academic-writing-v1")
 UVX = os.path.expanduser("~/.hermes/bin/uvx")
 ORDER = ["TASK-01", "TASK-02", "TASK-03", "TASK-04", "TASK-05", "TASK-06", "TASK-07"]
 
@@ -33,19 +34,37 @@ def sha(path):
 
 
 def run(cmd, env=None):
-    return subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
-                          env=dict(os.environ, **(env or {})))
+    try:
+        return subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
+                              env=dict(os.environ, **(env or {})), timeout=900)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, "", "timed out after 900s")
 
 
 def blocked(task, step, expected, actual, restore=True):
+    restored = False
     if restore and os.path.isdir(os.path.join(REPO, ".git")):
-        run(["git", "checkout", "--", "."])
-        run(["git", "clean", "-fdq", "--", "acadwrite", "tests", "samples", "data", "skill"])
+        if run(["git", "rev-parse", "--verify", "-q", "HEAD"]).returncode == 0:
+            run(["git", "checkout", "--", "."])
+            run(["git", "clean", "-fdq", "--", "acadwrite", "tests", "samples", "data", "skill"])
+            restored = True
+        else:
+            # TASK-01 failed before its first commit: there is no baseline to
+            # restore, so undo what it created instead of running git clean
+            # against an empty index (which would delete the whole tree).
+            shutil.rmtree(os.path.join(REPO, ".git"), ignore_errors=True)
+            for rel in (".gitignore",):
+                path = os.path.join(REPO, rel)
+                if os.path.exists(path):
+                    os.remove(path)
+            restored = True
     print("BLOCKED - %s %s" % (task, step))
     print("Expected: %s" % expected)
     print("Actual:   %s" % actual)
-    if restore:
-        print("The repo was restored to the last commit. Stop and report this block.")
+    if restore and restored:
+        print("The repo was restored to the state before this task. Stop and report this block.")
+    elif restore:
+        print("Nothing could be restored automatically. Stop and report this block.")
     else:
         print("Nothing was changed. Stop and report this block.")
     sys.exit(1)
@@ -53,7 +72,9 @@ def blocked(task, step, expected, actual, restore=True):
 
 def suite_counts():
     out = run([UVX, "pytest", "tests/", "-q", "--no-header", "-p", "no:cacheprovider"])
-    last = (out.stdout.strip().splitlines() or [""])[-1]
+    lines = [l for l in out.stdout.strip().splitlines() if l.strip()]
+    last = next((l for l in reversed(lines) if re.search(r"\d+ (passed|failed|error)", l)),
+                lines[-1] if lines else "")
     counts = {k: 0 for k in ("passed", "failed", "skipped", "xfailed", "xpassed", "error")}
     for n, word in re.findall(r"(\d+) (passed|failed|skipped|xfailed|xpassed|errors?)", last):
         counts["error" if word.startswith("error") else word] = int(n)
@@ -125,14 +146,15 @@ def main():
     print("%s suite OK: %s" % (task, last))
 
     if task == "TASK-07":
-        backup = SKILL_DIR + ".v1-backup"
-        if not os.path.exists(backup):
-            shutil.copytree(SKILL_DIR, backup)
+        if not os.path.exists(SKILL_BACKUP):
+            os.makedirs(os.path.dirname(SKILL_BACKUP), exist_ok=True)
+            shutil.copytree(SKILL_DIR, SKILL_BACKUP)
+        os.makedirs(os.path.join(SKILL_DIR, "references"), exist_ok=True)
         for rel in ("SKILL.md", "references/prompts.md", "references/ai-use-statement.md"):
             shutil.copyfile(os.path.join(REPO, "skill", rel), os.path.join(SKILL_DIR, rel))
             if sha(os.path.join(SKILL_DIR, rel)) != sha(os.path.join(REPO, "skill", rel)):
                 blocked(task, "skill install", "identical copy of skill/%s" % rel, "differs")
-        print("skill v2 installed to %s (v1 backup: %s)" % (SKILL_DIR, backup))
+        print("skill v2 installed to %s (v1 backup: %s)" % (SKILL_DIR, SKILL_BACKUP))
         ver = run(["python3", "-m", "acadwrite.cli", "--version"]).stdout.strip()
         if ver != "acadwrite 2.0.0":
             blocked(task, "version", "acadwrite 2.0.0", ver)
@@ -143,7 +165,9 @@ def main():
     if out.returncode != 0:
         blocked(task, "commit", "git commit succeeds", out.stderr.strip() or out.stdout.strip())
     if task == "TASK-07":
-        run(["git", "tag", "-a", "v2.0.0", "-m", "acadwrite v2.0.0"])
+        tag = run(["git", "tag", "-a", "v2.0.0", "-m", "acadwrite v2.0.0"])
+        if tag.returncode != 0:
+            blocked(task, "tag", "tag v2.0.0 created", tag.stderr.strip() or tag.stdout.strip())
     print("DONE - %s committed: %s" % (task, commit_subject()))
 
 

@@ -97,7 +97,7 @@ def test_short_file_does_not_issue_register_fails(tmp_path):
 
 
 def test_version_is_2():
-    assert "2.0.0" in run("--version").stdout
+    assert "2.0.1" in run("--version").stdout
 
 
 def test_new_scaffolds_a_citecheckable_project(tmp_path):
@@ -111,3 +111,12 @@ def test_qa_genre_and_section_flags():
     path = os.path.join(ROOT, "samples", "sample_abstract.txt")
     assert run("qa", path, "--section", "abstract").returncode == 0
     assert run("qa", path, "--genre", "lab").returncode in (0, 1)
+
+
+def test_title_without_letters_uses_a_safe_directory(tmp_path, monkeypatch):
+    from acadwrite import scaffold
+    monkeypatch.chdir(tmp_path)
+    base, files = scaffold.create("!!!")
+    assert os.path.basename(base) == "project"
+    assert os.path.isfile(os.path.join(base, "00-brief.md"))
+    assert "claims.json" in files

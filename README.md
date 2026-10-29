@@ -35,7 +35,8 @@ acadwrite detect FILE [--json]    # stylistic AI-likeness (revision signal only)
 acadwrite humanize FILE [--apply] [-o OUT]
 acadwrite guard BEFORE AFTER      # exit 0 clean / 2 a protected span changed or the text degraded
 acadwrite citecheck PROJECT [--offline] [--json]
-acadwrite bench stats|bands|alarm CORPUS [OUT]
+acadwrite bench stats|alarm CORPUS
+acadwrite bench bands CORPUS OUT
 acadwrite metrics FILE [--json]
 ```
 
@@ -46,7 +47,7 @@ values from published norms; see research/05). Tests:
 ## The workflow
 
 The Hermes skill `academic-writing` is the single entry point: it drives
-research → outline → section-by-section drafting (18 prompt templates) →
+research → outline → section-by-section drafting (20 prompt templates) →
 adversarial critique → revise → `acadwrite qa` gates → detect + humanize →
 proofread → final QA. Load it by asking for any essay/report/lab write-up.
 
@@ -70,3 +71,20 @@ writing craft (01-craft.md), prompt engineering (02-prompts.md), quality
 metrics (03-metrics.md + freq_10k.txt + awl.txt + awl_families.txt +
 metrics.py prototype), AI detection/humanization (04-detection.md +
 phrases.json). All sources cited inline in those files.
+
+## Changelog
+
+**2.0.1** — post-build review fixes. Guard compares protected spans
+canonically (0.5/.5, 1,000/1000, 50 %/50%, [1],[2]/[1,2] merge, author-year
+punctuation) and catches text loss, while a legitimate added paragraph no
+longer trips PADDING. Detector line numbers refer to the source file and
+negative parallelism is actually scored. citecheck normalises curly
+apostrophes, flags too-short quotes, cleans DOI URLs and reports an
+unreadable ledger as exit 3. Malformed .docx XML is a clean exit 2. The gate
+tolerates hand-edited band cells and records the detector-insufficient case.
+bench candidate tables load through the gate. Skill text matches the tool's
+real gate semantics; prompts T19/T20 are indexed; the v1 skill backup moved
+to ~/.hermes/skills-backups so it is not discovered as a second skill.
+
+**2.0.0** — quality gate rebuilt around bands.json cells, detector v2,
+revision guard, citecheck + .docx, bench harness, skill v2.

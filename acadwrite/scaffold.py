@@ -109,7 +109,7 @@ CLAIMS_TMPL = """{
 
 
 def create(title, dtype="essay", cite="ieee", outdir=None):
-    slug = "".join(c if c.isalnum() else "-" for c in title.lower()).strip("-")[:60]
+    slug = "".join(c if c.isalnum() else "-" for c in title.lower()).strip("-")[:60] or "project"
     base = outdir or os.path.join(os.getcwd(), slug)
     os.makedirs(os.path.join(base, "draft"), exist_ok=True)
     files = {

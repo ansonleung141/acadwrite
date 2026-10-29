@@ -168,18 +168,25 @@ def analyse(text, phrases=None, rank=None):
     words = tokenize(prose)
     n_words = max(1, len(words))
 
-    hits = phrase_hits(prose, phrases)
+    # Spans are computed on the raw text (so line numbers match the file), but
+    # rates use prose words. Negative parallelism is claimed first: it is a
+    # construction ("not only ... but"), and the phrase dictionary contains
+    # "not only", which would otherwise shadow every occurrence.
+    negpar = _regex_spans(text, NEG_PAR_RE, [])
+    neg_taken = [(s["line"], s["start"], s["end"]) for s in negpar]
+    hits = [h for h in phrase_hits(text, phrases)
+            if not any(h["line"] == l and h["start"] < e and s < h["end"]
+                       for l, s, e in neg_taken)]
     sev = Counter(h["severity"] for h in hits)
     weighted = sev[3] * 6 + sev[2] * 2.5 + sev[1] * 1
     density = 150 * weighted / n_words
-    taken = [(h["line"], h["start"], h["end"]) for h in hits]
-    copula = _regex_spans(prose, COPULA_RE, taken)
-    tails = _regex_spans(prose, PARTICIPLE_TAIL_RE, taken)
-    negpar = _regex_spans(prose, NEG_PAR_RE, taken)
+    taken = [(h["line"], h["start"], h["end"]) for h in hits] + neg_taken
+    copula = _regex_spans(text, COPULA_RE, taken)
+    tails = _regex_spans(text, PARTICIPLE_TAIL_RE, taken)
 
     ss = sentence_stats(prose)
     op = opener_stats(prose)
-    ps = paragraph_stats(text)
+    ps = paragraph_stats(prose)
     fp = freq_profile(prose, rank)
     n_sent = ss.get("n", 0)
     dashes = prose.count("\u2014") + prose.count("\u2013")

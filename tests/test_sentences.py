@@ -81,3 +81,23 @@ def test_sentences_rejoin_to_the_original_words(sample):
     text = sample[1]
     joined = " ".join(M.sentences(text))
     assert M.tokenize(joined) == M.tokenize(text)
+
+
+# ------------------------------------------------------- prose-view contracts
+def test_short_sentence_case_paragraph_is_not_dropped_as_a_heading():
+    text = "The results were inconclusive for the second trial"
+    assert M.sentences(text) == [text]
+    assert M.prose_text(text) == text
+
+
+def test_markdown_heading_is_dropped_even_when_long():
+    text = "# The effect of temperature on the rate of enzyme catalysed reactions\n\nBody text here."
+    assert "effect of temperature" not in M.prose_text(text)
+
+
+def test_equation_line_with_terminal_punctuation_is_kept():
+    assert M.prose_text("We set n = 10.") == "We set n = 10."
+
+
+def test_equation_line_without_punctuation_is_dropped():
+    assert M.prose_text("E = mc2\n\nThe result held.") == "The result held."

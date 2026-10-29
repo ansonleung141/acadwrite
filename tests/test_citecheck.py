@@ -74,3 +74,33 @@ def test_crossref_real_fake_and_mismatched_dois():
     assert not found(f, "doi_unresolved", "S2") and not found(f, "doi_mismatch", "S2")
     assert found(f, "doi_unresolved", "S3")
     assert found(f, "doi_mismatch", "S4")
+
+
+# --------------------------------------------------- quote and ledger robustness
+def _ledger(quote, doi=""):
+    return {"sources": [{"id": "S1", "citation": "Smith 2020", "doi": doi}],
+            "claims": [{"id": "C1", "text": "x", "source_ids": ["S1"], "quote": quote}]}
+
+
+def test_smart_apostrophes_match_ascii_quotes():
+    f = CC.check(_ledger("students\u2019 results improved"), "## S1\nstudents' results improved")
+    assert not found(f, "quote_not_in_notes", "C1")
+
+
+def test_short_quote_is_warned_not_failed():
+    f = CC.check(_ledger("the"), "## S1\nthe results")
+    assert any(x["check"] == "quote_too_short" and x["level"] == "warn" for x in f)
+
+
+def test_doi_url_prefix_and_trailing_period_are_cleaned():
+    assert CC.clean_doi("https://doi.org/10.1038/171737a0.") == "10.1038/171737a0"
+    assert CC.clean_doi("doi:10.1038/171737a0") == "10.1038/171737a0"
+
+
+def test_malformed_ledger_is_a_project_error(tmp_path):
+    (tmp_path / "claims.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(CC.ProjectError):
+        CC.check_project(str(tmp_path), online=False)
+    out = subprocess.run([sys.executable, "-m", "acadwrite.cli", "citecheck",
+                          str(tmp_path), "--offline"], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 3 and "Traceback" not in out.stderr

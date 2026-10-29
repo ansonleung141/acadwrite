@@ -22,6 +22,7 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from . import ROOT
@@ -34,7 +35,24 @@ _last_call = [0.0]
 
 
 def _words(text):
+    text = (text.replace("\u2019", "'").replace("\u2018", "'")
+                .replace("\u201c", '"').replace("\u201d", '"'))
     return re.findall(r"[a-z0-9']+", text.lower())
+
+
+_DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/",
+                 "http://dx.doi.org/", "doi:")
+
+
+def clean_doi(doi):
+    """Accept '10.x/y', 'doi:10.x/y' or a doi.org URL; drop trailing punctuation."""
+    doi = (doi or "").strip()
+    low = doi.lower()
+    for prefix in _DOI_PREFIXES:
+        if low.startswith(prefix):
+            doi = doi[len(prefix):]
+            break
+    return doi.strip().rstrip(".,;")
 
 
 def notes_blocks(notes):
@@ -55,6 +73,9 @@ def notes_blocks(notes):
 
 def crossref_title(doi, fetch=True):
     """Return (status, title) where status is 'ok', 'missing' or 'error'."""
+    doi = clean_doi(doi)
+    if not doi:
+        return "missing", None
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, hashlib.sha256(doi.lower().encode()).hexdigest() + ".json")
     if os.path.exists(path):
@@ -67,7 +88,8 @@ def crossref_title(doi, fetch=True):
     if wait > 0:
         time.sleep(wait)
     _last_call[0] = time.time()
-    req = urllib.request.Request(CROSSREF + doi, headers={"User-Agent": USER_AGENT})
+    url = CROSSREF + urllib.parse.quote(doi, safe="/()<>:;[]")
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             title = (json.load(resp)["message"].get("title") or [""])[0]
@@ -93,13 +115,16 @@ def verbatim_runs(draft, source, n=RUN_WORDS):
     """Distinct n-word sequences that appear in both texts."""
     d, s = _words(draft), _words(source)
     grams = {tuple(s[i:i + n]) for i in range(len(s) - n + 1)}
-    out, i = [], 0
+    seen, out, i = set(), [], 0
     while i <= len(d) - n:
         if tuple(d[i:i + n]) in grams:
             j = i + n
             while j < len(d) and tuple(d[j - n + 1:j + 1]) in grams:
                 j += 1
-            out.append(" ".join(d[i:j]))
+            run = " ".join(d[i:j])
+            if run not in seen:
+                seen.add(run)
+                out.append(run)
             i = j
         else:
             i += 1
@@ -125,6 +150,9 @@ def check(ledger, notes, drafts=(), online=False):
         if not quote:
             findings.append({"check": "missing_quote", "level": "warn", "id": c["id"],
                              "detail": "no supporting quote"})
+        elif ids and len(_words(quote)) < 3:
+            findings.append({"check": "quote_too_short", "level": "warn", "id": c["id"],
+                             "detail": "quote %r is too short to verify" % quote[:50]})
         elif ids and not any(" ".join(_words(quote)) in " ".join(_words(blocks.get(sid, "")))
                              for sid in ids):
             findings.append({"check": "quote_not_in_notes", "level": "fail", "id": c["id"],
@@ -135,7 +163,7 @@ def check(ledger, notes, drafts=(), online=False):
                              "detail": "no claim cites this source"})
     if online:
         for sid, s in sources.items():
-            doi = (s.get("doi") or "").strip()
+            doi = clean_doi(s.get("doi") or "")
             if not doi:
                 continue
             status, title = crossref_title(doi)
@@ -156,22 +184,41 @@ def check(ledger, notes, drafts=(), online=False):
     return findings
 
 
+class ProjectError(Exception):
+    """The project exists but its ledger cannot be read."""
+
+
+def _read_text(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except (UnicodeDecodeError, OSError) as exc:
+        raise ProjectError("cannot read %s: %s" % (os.path.basename(path), exc))
+
+
 def check_project(path, online=False):
     claims = os.path.join(path, "claims.json")
     if not os.path.isfile(claims):
         return None
-    with open(claims, encoding="utf-8") as f:
-        ledger = json.load(f)
+    try:
+        with open(claims, encoding="utf-8") as f:
+            ledger = json.load(f)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("claims.json is not valid JSON: %s" % exc)
+    except (UnicodeDecodeError, OSError) as exc:
+        raise ProjectError("cannot read claims.json: %s" % exc)
     notes_path = os.path.join(path, "01-research-notes.md")
-    notes = open(notes_path, encoding="utf-8").read() if os.path.isfile(notes_path) else ""
+    notes = _read_text(notes_path) if os.path.isfile(notes_path) else ""
     drafts = []
     draft_dir = os.path.join(path, "draft")
     if os.path.isdir(draft_dir):
         for name in sorted(os.listdir(draft_dir)):
             if name.endswith(".md"):
-                with open(os.path.join(draft_dir, name), encoding="utf-8") as f:
-                    drafts.append((name, f.read()))
-    return check(ledger, notes, drafts, online=online)
+                drafts.append((name, _read_text(os.path.join(draft_dir, name))))
+    try:
+        return check(ledger, notes, drafts, online=online)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ProjectError("claims.json is missing required fields: %s" % exc)
 
 
 def exit_code(findings):

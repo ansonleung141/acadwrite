@@ -52,13 +52,17 @@ def cell_name(genre="essay", section=None):
 
 
 def resolve_cell(bands, name):
-    """Merge a cell over its parent: construct dicts merge key by key."""
+    """Merge a cell over its parent: construct dicts merge key by key.
+
+    Non-dict entries (e.g. a bench-written "n_docs") are carried over as-is by
+    ignoring them here; they are metadata, not constructs.
+    """
     raw = bands["cells"][name]
     parent = raw.get("inherits")
     base = resolve_cell(bands, parent) if parent else {}
-    out = {k: dict(v) for k, v in base.items()}
+    out = {k: dict(v) for k, v in base.items() if isinstance(v, dict)}
     for key, value in raw.items():
-        if key == "inherits":
+        if key == "inherits" or not isinstance(value, dict):
             continue
         out[key] = dict(out.get(key, {}), **value)
     return out
@@ -115,14 +119,18 @@ def evaluate(text, genre="essay", section=None, bands=None):
         if construct is None:
             row["status"] = "n/a" if value is None else "INFO"
         else:
-            spec = cell[construct]
-            row["provenance"] = spec["provenance"]
-            status, note = band_status(value, spec["warn"], spec["fail"], spec["fail_enabled"])
-            if spec["report_only"]:
+            spec = cell.get(construct)
+            if spec is None:
                 row["status"] = "n/a" if value is None else "INFO"
-                row["note"] = "report-only in %s" % name
+                row["note"] = "no band for this cell"
             else:
-                row["status"], row["note"], row["scored"] = status, note, True
+                row["provenance"] = spec["provenance"]
+                status, note = band_status(value, spec["warn"], spec["fail"], spec["fail_enabled"])
+                if spec["report_only"]:
+                    row["status"] = "n/a" if value is None else "INFO"
+                    row["note"] = "report-only in %s" % name
+                else:
+                    row["status"], row["note"], row["scored"] = status, note, True
         rows.append(row)
 
     scored = [r for r in rows if r["scored"]]
@@ -143,6 +151,8 @@ def evaluate(text, genre="essay", section=None, bands=None):
     else:
         exit_code = 0
         verdict = "PASS - every scored row inside the seed bands for %s" % name
+        if det["band"] == "insufficient evidence":
+            verdict += " (detector: too short to judge stylistically)"
     if short and exit_code != 3:
         verdict += (" (under %d words: register, diversity and cohesion rows are n/a)"
                     % bands["min_words_register"])

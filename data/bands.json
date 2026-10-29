@@ -5,7 +5,7 @@
   "INSUFFICIENT": "fewer than min_words_verdict prose words: rows are shown, no verdict (exit 3)",
   "FAIL": "any scored row FAIL (only rows with fail_enabled can FAIL), or detector band high/very high, or warn_rows_to_fail or more scored rows WARN (exit 2)",
   "WARN": "1 or more scored rows WARN (exit 1)",
-  "PASS": "every scored row PASS or n/a and detector band low/moderate (exit 0)"
+  "PASS": "every scored row PASS or n/a, and the detector band is low, moderate, or insufficient evidence (too short to score) (exit 0)"
  },
  "min_words_verdict": 100,
  "min_words_register": 300,

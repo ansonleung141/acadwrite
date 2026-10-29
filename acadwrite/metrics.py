@@ -55,7 +55,8 @@ def _is_table_line(line):
 
 def _is_equation_line(line):
     return (any(c in line for c in EQUATION_CHARS)
-            and len(re.findall(r"[A-Za-z]{3,}", line)) <= 2)
+            and len(re.findall(r"[A-Za-z]{3,}", line)) <= 2
+            and not _ends_terminal(line.strip()))
 
 
 def _is_label_line(line):
@@ -68,6 +69,24 @@ def _ends_terminal(s):
     return bool(s) and s[-1] in TERMINALS + ":;"
 
 
+def _looks_like_heading(s):
+    """Short block with no terminal punctuation that looks like a heading.
+
+    Sentence-case prose ("The results were inconclusive for the second trial")
+    is kept even when short; markdown headings are always dropped.
+    """
+    words = s.split()
+    if not words or len(words) > 8 or _ends_terminal(s):
+        return False
+    if s.lstrip().startswith("#") or s.rstrip().endswith(":"):
+        return True
+    letters = [w for w in words if any(c.isalpha() for c in w)]
+    if not letters:
+        return True
+    upper_start = sum(1 for w in letters if w[:1].isupper())
+    return upper_start >= max(1, int(0.6 * len(letters))) or s.upper() == s
+
+
 def _units(text):
     """Prose units: blank-line blocks with tables, captions, equation lines,
     labels and headings removed; each bullet line is its own unit."""
@@ -78,14 +97,14 @@ def _units(text):
             continue
         if any(_is_table_line(l) for l in lines):
             lines = [l for l in lines if not _is_table_line(l) and not CAPTION_RE.match(l)]
+        lines = [l for l in lines if not l.lstrip().startswith("#")]
         lines = [l for l in lines if not _is_equation_line(l)]
         lines = [l for l in lines if not (CAPTION_RE.match(l) and len(l.split()) <= 12)]
         lines = [l for l in lines if not _is_label_line(l)]
         if not lines:
             continue
         joined = " ".join(l.strip() for l in lines)
-        if (len(joined.split()) <= 8 and not _ends_terminal(joined)
-                and not BULLET_RE.match(lines[0])):
+        if _looks_like_heading(joined) and not BULLET_RE.match(lines[0]):
             continue                                   # a heading
         current = []
         for line in lines:

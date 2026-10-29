@@ -25,6 +25,12 @@ KEYS = ["fre", "asl", "sentence_sd", "hedges_per_1000", "nomz_per_1000", "transi
 CONSTRUCT_OF = {"fre": "readability_fre", "asl": "sentence_mean", "sentence_sd": "sentence_sd",
                 "hedges_per_1000": "register_hedges", "nomz_per_1000": "register_nominalization",
                 "transitions_pct": "cohesion_transitions"}
+LABEL_OF = {"fre": ("Flesch Reading Ease", "fre"),
+            "asl": ("mean sentence length", "asl"),
+            "sentence_sd": ("sentence-length SD", "sentence_sd"),
+            "hedges_per_1000": ("hedges per 1000 words", "hedges_per_1000"),
+            "nomz_per_1000": ("nominalizations per 1000", "nomz_per_1000"),
+            "transitions_pct": ("% sentences with explicit marker", "transitions_pct")}
 MIN_DOCS = 30
 
 
@@ -58,6 +64,8 @@ def median(values):
 
 
 def bootstrap_ci(values, reps=1000, seed=42):
+    if not values:
+        return [None, None]
     rng = random.Random(seed)
     meds = sorted(median([rng.choice(values) for _ in values]) for _ in range(reps))
     return [percentile(meds, 0.025), percentile(meds, 0.975)]
@@ -93,7 +101,11 @@ def stats(corpus):
 
 
 def candidate_bands(corpus):
-    """Empirical edges (WARN = p05-p95, FAIL = p01-p99), all FAIL edges disabled."""
+    """Empirical edges (WARN = p05-p95, FAIL = p01-p99), all FAIL edges disabled.
+
+    The output is shaped like data/bands.json cells so it can be reviewed and
+    copied cell-by-cell; it is still review-only and never edits the live table.
+    """
     table = {"review_note": ("REVIEW REQUIRED: candidate edges from the local corpus. "
                              "Nothing here affects the gate until Anson copies edges into "
                              "data/bands.json by hand."),
@@ -101,14 +113,18 @@ def candidate_bands(corpus):
     for cell, row in stats(corpus).items():
         if row["status"] != "ok":
             continue
-        table["cells"][cell] = {"n": row["n"]}
+        table["cells"][cell] = {"n_docs": row["n"]}
         for key in KEYS:
             if key in row:
                 r = row[key]
+                label, value_key = LABEL_OF[key]
                 table["cells"][cell][CONSTRUCT_OF[key]] = {
+                    "label": label, "value_key": value_key,
                     "warn": [round(r["p05"], 2), round(r["p95"], 2)],
                     "fail": [round(r["p01"], 2), round(r["p99"], 2)],
-                    "fail_enabled": False, "provenance": "empirical", "n": row["n"]}
+                    "fail_enabled": False, "report_only": False,
+                    "provenance": "empirical",
+                    "source": "local corpus n=%d: WARN p05-p95, FAIL p01-p99" % row["n"]}
     return table
 
 

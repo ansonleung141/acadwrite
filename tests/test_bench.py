@@ -42,8 +42,24 @@ def test_candidate_bands_are_review_only(tmp_path):
     assert "REVIEW REQUIRED" in table["review_note"]
     assert list(table["cells"]) == ["essay_fulltext"]
     for key, spec in table["cells"]["essay_fulltext"].items():
-        if key != "n":
+        if key != "n_docs":
             assert spec["fail_enabled"] is False and spec["provenance"] == "empirical"
+
+
+def test_candidate_bands_load_through_the_gate(tmp_path):
+    from acadwrite import qa
+    table = B.candidate_bands(str(build(tmp_path)))
+    cell = qa.resolve_cell(table, "essay_fulltext")
+    for construct in B.CONSTRUCT_OF.values():
+        assert cell[construct]["report_only"] is False
+    bands = qa.load_bands()
+    bands["cells"] = table["cells"]
+    result = qa.evaluate(read_sample("sample_academic"), bands=bands)
+    assert any(r["scored"] for r in result["rows"])
+
+
+def test_bootstrap_of_empty_values_is_none():
+    assert B.bootstrap_ci([]) == [None, None]
 
 
 def test_false_alarm_uses_the_live_bands(tmp_path):
