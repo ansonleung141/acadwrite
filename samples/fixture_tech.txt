@@ -1,0 +1,5 @@
+The IPsec tunnel used ESP with AES-256-GCM in transport mode across the NAT path. IKEv2 derived the SA keys from the Diffie-Hellman exchange, and rekeying followed RFC 7296. HMAC-SHA-256 authenticated each packet, and the policy agent dropped any packet whose SPI did not match an active SA.
+
+We measured throughput with iperf3 on a VM with 20 GB of RAM. With ESP null the link carried 941 Mbit/s; with AES-256-GCM it carried 604 Mbit/s. The CPU was the bottleneck in both runs, so the cipher cost, not the NIC, set the ceiling. Wireshark captures confirmed that ESP sequence numbers increased by one per packet and that no replayed SPI values appeared.
+
+Main mode SAs expired after about five minutes of idle time, while quick mode SAs persisted. Restarting the policyagent and ikeext services cleared stale SAs, and the next ping renegotiated them within two seconds. IKEv1 retransmissions in the log were normal during that renegotiation.

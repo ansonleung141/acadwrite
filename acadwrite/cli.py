@@ -21,7 +21,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from acadwrite import DATA_DIR, __version__
-from acadwrite import detect, humanize, metrics, qa, scaffold
+from acadwrite import detect, guard, humanize, metrics, qa, scaffold
 
 
 def _read(path):
@@ -134,6 +134,19 @@ def cmd_qa(a):
     sys.exit(result["exit_code"])
 
 
+def cmd_guard(a):
+    result = guard.check(_read(a.before), _read(a.after))
+    if a.json:
+        print(json.dumps(result, indent=2, default=str))
+    else:
+        print("== Revision guard ==")
+        for v in result["violations"]:
+            print("  VIOLATION: " + v)
+        if result["clean"]:
+            print("  CLEAN: protected spans intact, no padding/diversity/flattening drift.")
+    sys.exit(0 if result["clean"] else 2)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="acadwrite",
@@ -164,6 +177,12 @@ def main(argv=None):
     p_h.add_argument("--apply", action="store_true")
     p_h.add_argument("-o", "--out", default=None)
     p_h.set_defaults(fn=cmd_humanize)
+
+    p_g = sub.add_parser("guard", help="check a revision: protected spans + drift")
+    p_g.add_argument("before")
+    p_g.add_argument("after")
+    p_g.add_argument("--json", action="store_true")
+    p_g.set_defaults(fn=cmd_guard)
 
     a = parser.parse_args(argv)
     a.fn(a)
