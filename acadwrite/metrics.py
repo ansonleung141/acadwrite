@@ -606,3 +606,64 @@ if __name__ == "__main__":
                 print("   %-32s %s" % (kk, round(vv, 3) if isinstance(vv, float) else vv))
         else:
             print("%-34s %.3f" % (k, v))
+
+
+# ------------------------------------------------------------------ zh mode
+def _count_items(text, items):
+    """Non-overlapping occurrences of any item (longest first)."""
+    if not items:
+        return 0
+    pat = re.compile("|".join(re.escape(x) for x in
+                             sorted(set(items), key=len, reverse=True)))
+    return len(pat.findall(text))
+
+
+def analyse_zh(text):
+    """Character-based metrics for Traditional-Chinese prose.
+
+    English readability formulas are meaningless here (no syllables, no
+    spaces); the scored constructs are sentence length in hanzi, punctuation
+    density, connective/hedge/nominalisation proxies per 1000 hanzi, and
+    spoken/Cantonese markers. Bands: data/bands_zh_seed.json (see
+    calibration/zh-norms.md for provenance).
+    """
+    from . import zh as Z
+    prose = Z.prose_text(text)
+    sents = Z.sentences(prose)
+    lens = [Z.char_count(s) for s in sents]
+    lens = [x for x in lens if x > 0]
+    chars = Z.char_count(prose)
+    if lens:
+        mean = sum(lens) / len(lens)
+        sd = math.sqrt(sum((x - mean) ** 2 for x in lens) / len(lens))
+        cv = sd / mean if mean else 0.0
+        pct_over_60 = 100 * sum(1 for x in lens if x > 60) / len(lens)
+    else:
+        mean = sd = cv = pct_over_60 = 0.0
+    conn = Z.load_json("connectives_zh.json") or {"connectives": [],
+                                                   "sentence_initial": []}
+    hedges = (Z.load_json("hedges_zh.json") or {"hedges": []})["hedges"]
+    cant, spoken = Z.spoken_markers()
+    bigrams = Z.bigrams(Z.hanzi(prose))
+    window = bigrams[:500]
+    return {
+        "lang": "zh",
+        "chars": chars,
+        "sentences": len(lens),
+        "sentence_stats": {"mean": mean, "sd": sd, "cv": cv,
+                           "pct_over_60": pct_over_60},
+        "punctuation": Z.punctuation_stats(prose),
+        "connectives_per_1000": 1000.0 * _count_items(prose, conn["connectives"]) / max(1, chars),
+        "connectives_initial_pct": 100.0 * sum(
+            1 for s in sents if any(s.startswith(c) for c in conn["sentence_initial"])) / max(1, len(sents)),
+        "hedges_per_1000": 1000.0 * _count_items(prose, hedges) / max(1, chars),
+        "nominalization_per_1000": 1000.0 * prose.count("進行") / max(1, chars)
+            + 1000.0 * prose.count("作出") / max(1, chars),
+        "de_per_1000": 1000.0 * prose.count("的") / max(1, chars),
+        "spoken_per_1000": 1000.0 * _count_items(prose, list(cant) + list(spoken)) / max(1, chars),
+        "simplified_ratio": Z.simplified_ratio(prose),
+        "width_mix": Z.width_mix(prose),
+        "emdash_per_250": 250.0 * Z.emdash_count(prose) / max(1, chars),
+        "bigram_ttr_500": (len(set(window)) / len(window)) if window else None,
+        "bigram_mtld": mtld(bigrams) if len(bigrams) >= 100 else None,
+    }

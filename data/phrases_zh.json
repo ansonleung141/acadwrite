@@ -1,0 +1,741 @@
+{
+ "phrases": [
+  {
+   "phrase": "綜上所述",
+   "severity": 3,
+   "alternatives": [
+    "總結而言",
+    "要言之"
+   ]
+  },
+  {
+   "phrase": "總的來說",
+   "severity": 3,
+   "alternatives": [
+    "總而言之",
+    "大體而言"
+   ]
+  },
+  {
+   "phrase": "由此可見",
+   "severity": 3,
+   "alternatives": [
+    "可見",
+    "據此推論"
+   ]
+  },
+  {
+   "phrase": "眾所周知",
+   "severity": 3,
+   "alternatives": [
+    "學界公認",
+    "（改為引註）"
+   ]
+  },
+  {
+   "phrase": "顯而易見",
+   "severity": 3,
+   "alternatives": [
+    "明顯",
+    "不難看出"
+   ]
+  },
+  {
+   "phrase": "不言而喻",
+   "severity": 3,
+   "alternatives": [
+    "自然",
+    "（刪）"
+   ]
+  },
+  {
+   "phrase": "毋庸置疑",
+   "severity": 3,
+   "alternatives": [
+    "可以確定",
+    "（刪）"
+   ]
+  },
+  {
+   "phrase": "不可否認",
+   "severity": 3,
+   "alternatives": [
+    "雖然……惟……",
+    "誠然"
+   ]
+  },
+  {
+   "phrase": "值得注意的是",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "逕寫該事實"
+   ]
+  },
+  {
+   "phrase": "值得一提的是",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "逕寫該事實"
+   ]
+  },
+  {
+   "phrase": "需要強調的是",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "尤須注意"
+   ]
+  },
+  {
+   "phrase": "不可忽視的是",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "仍須考慮"
+   ]
+  },
+  {
+   "phrase": "值得我們深思",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "尚有討論空間"
+   ]
+  },
+  {
+   "phrase": "引發了廣泛關注",
+   "severity": 3,
+   "alternatives": [
+    "引起討論",
+    "學界開始注意"
+   ]
+  },
+  {
+   "phrase": "引起了廣泛討論",
+   "severity": 3,
+   "alternatives": [
+    "引起討論",
+    "成為爭議"
+   ]
+  },
+  {
+   "phrase": "發揮著重要作用",
+   "severity": 3,
+   "alternatives": [
+    "有助於",
+    "其作用在於"
+   ]
+  },
+  {
+   "phrase": "起著至關重要的作用",
+   "severity": 3,
+   "alternatives": [
+    "關鍵在於",
+    "決定"
+   ]
+  },
+  {
+   "phrase": "起到了重要作用",
+   "severity": 3,
+   "alternatives": [
+    "促成",
+    "有助"
+   ]
+  },
+  {
+   "phrase": "提供了有力支撐",
+   "severity": 3,
+   "alternatives": [
+    "支持",
+    "為……提供依據"
+   ]
+  },
+  {
+   "phrase": "奠定了堅實基礎",
+   "severity": 3,
+   "alternatives": [
+    "奠定基礎",
+    "為……前提"
+   ]
+  },
+  {
+   "phrase": "注入新動力",
+   "severity": 3,
+   "alternatives": [
+    "推動",
+    "促使"
+   ]
+  },
+  {
+   "phrase": "開啟了新篇章",
+   "severity": 3,
+   "alternatives": [
+    "開始",
+    "進入新階段"
+   ]
+  },
+  {
+   "phrase": "具有重要意義",
+   "severity": 3,
+   "alternatives": [
+    "其意義在於",
+    "重要"
+   ]
+  },
+  {
+   "phrase": "具有深遠的影響",
+   "severity": 3,
+   "alternatives": [
+    "影響所及",
+    "導致"
+   ]
+  },
+  {
+   "phrase": "具有重大意義",
+   "severity": 3,
+   "alternatives": [
+    "重要",
+    "關鍵"
+   ]
+  },
+  {
+   "phrase": "深遠的影響",
+   "severity": 3,
+   "alternatives": [
+    "影響",
+    "後果"
+   ]
+  },
+  {
+   "phrase": "重大意義",
+   "severity": 3,
+   "alternatives": [
+    "重要性",
+    "關鍵之處"
+   ]
+  },
+  {
+   "phrase": "顯著提升",
+   "severity": 3,
+   "alternatives": [
+    "提高",
+    "增加"
+   ]
+  },
+  {
+   "phrase": "大幅提升",
+   "severity": 3,
+   "alternatives": [
+    "提高",
+    "擴大"
+   ]
+  },
+  {
+   "phrase": "有效提升",
+   "severity": 3,
+   "alternatives": [
+    "改善",
+    "增進"
+   ]
+  },
+  {
+   "phrase": "顯著改善",
+   "severity": 3,
+   "alternatives": [
+    "改善",
+    "好轉"
+   ]
+  },
+  {
+   "phrase": "日益凸顯",
+   "severity": 3,
+   "alternatives": [
+    "漸趨明顯",
+    "越發明顯"
+   ]
+  },
+  {
+   "phrase": "愈發重要",
+   "severity": 3,
+   "alternatives": [
+    "漸形重要",
+    "日益重要"
+   ]
+  },
+  {
+   "phrase": "至關重要",
+   "severity": 3,
+   "alternatives": [
+    "關鍵",
+    "不可或缺"
+   ]
+  },
+  {
+   "phrase": "不容忽視",
+   "severity": 3,
+   "alternatives": [
+    "仍須正視",
+    "不可略過"
+   ]
+  },
+  {
+   "phrase": "在當今社會",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（改寫具體時點）"
+   ]
+  },
+  {
+   "phrase": "在當今時代",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（改寫具體時點）"
+   ]
+  },
+  {
+   "phrase": "隨著科技的不斷發展",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（寫具體技術與年份）"
+   ]
+  },
+  {
+   "phrase": "隨著社會的發展",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（寫具體制度變遷）"
+   ]
+  },
+  {
+   "phrase": "在……的背景下",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（寫具體史實）"
+   ]
+  },
+  {
+   "phrase": "伴隨著",
+   "severity": 3,
+   "alternatives": [
+    "隨著",
+    "與……同時"
+   ]
+  },
+  {
+   "phrase": "眾多學者紛紛指出",
+   "severity": 3,
+   "alternatives": [
+    "若干研究指出",
+    "（改為具名引註）"
+   ]
+  },
+  {
+   "phrase": "學界普遍認為",
+   "severity": 3,
+   "alternatives": [
+    "多數研究認為",
+    "（具名引註）"
+   ]
+  },
+  {
+   "phrase": "已成為學界共識",
+   "severity": 3,
+   "alternatives": [
+    "漸成通說",
+    "（具名引註）"
+   ]
+  },
+  {
+   "phrase": "開啟了新的研究方向",
+   "severity": 3,
+   "alternatives": [
+    "提出新問題",
+    "另闢途徑"
+   ]
+  },
+  {
+   "phrase": "填補了研究空白",
+   "severity": 3,
+   "alternatives": [
+    "補足既有研究之缺",
+    "處理前人未及之處"
+   ]
+  },
+  {
+   "phrase": "具有理論與實踐雙重價值",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "分別說明理論與實務用途"
+   ]
+  },
+  {
+   "phrase": "賦能",
+   "severity": 3,
+   "alternatives": [
+    "使……具備……能力",
+    "提升……"
+   ]
+  },
+  {
+   "phrase": "抓手",
+   "severity": 3,
+   "alternatives": [
+    "切入點",
+    "着手處"
+   ]
+  },
+  {
+   "phrase": "閉環",
+   "severity": 3,
+   "alternatives": [
+    "完整流程",
+    "前後呼應"
+   ]
+  },
+  {
+   "phrase": "落地",
+   "severity": 3,
+   "alternatives": [
+    "實施",
+    "推行"
+   ]
+  },
+  {
+   "phrase": "助力",
+   "severity": 3,
+   "alternatives": [
+    "協助",
+    "促進"
+   ]
+  },
+  {
+   "phrase": "打造",
+   "severity": 3,
+   "alternatives": [
+    "建立",
+    "形成"
+   ]
+  },
+  {
+   "phrase": "全方位",
+   "severity": 3,
+   "alternatives": [
+    "全面",
+    "從各方面"
+   ]
+  },
+  {
+   "phrase": "多維度",
+   "severity": 2,
+   "alternatives": [
+    "多重角度",
+    "數個層面"
+   ]
+  },
+  {
+   "phrase": "深度賦能",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "具體說明改善了什麼"
+   ]
+  },
+  {
+   "phrase": "頂層設計",
+   "severity": 3,
+   "alternatives": [
+    "整體規劃",
+    "制度框架"
+   ]
+  },
+  {
+   "phrase": "組合拳",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "數項措施並行"
+   ]
+  },
+  {
+   "phrase": "新質生產力",
+   "severity": 3,
+   "alternatives": [
+    "（刪）",
+    "（改寫具體生產變化）"
+   ]
+  },
+  {
+   "phrase": "不僅……而且",
+   "severity": 2,
+   "alternatives": [
+    "不但……更",
+    "既……又"
+   ]
+  },
+  {
+   "phrase": "不僅如此",
+   "severity": 2,
+   "alternatives": [
+    "再者",
+    "況且"
+   ]
+  },
+  {
+   "phrase": "不是……而是",
+   "severity": 2,
+   "alternatives": [
+    "並非……而是",
+    "實為"
+   ]
+  },
+  {
+   "phrase": "與此同時",
+   "severity": 2,
+   "alternatives": [
+    "同時",
+    "另一方面"
+   ]
+  },
+  {
+   "phrase": "總體而言",
+   "severity": 2,
+   "alternatives": [
+    "大體上",
+    "就整體看"
+   ]
+  },
+  {
+   "phrase": "從某種意義上說",
+   "severity": 2,
+   "alternatives": [
+    "某種程度上",
+    "可說"
+   ]
+  },
+  {
+   "phrase": "在某種程度上",
+   "severity": 1,
+   "alternatives": [
+    "一定程度上",
+    "部分而言"
+   ]
+  },
+  {
+   "phrase": "需要指出的是",
+   "severity": 1,
+   "alternatives": [
+    "應指出",
+    "須說明"
+   ]
+  },
+  {
+   "phrase": "筆者認為",
+   "severity": 1,
+   "alternatives": [
+    "本文認為",
+    "（直接陳述）"
+   ]
+  },
+  {
+   "phrase": "本文認為",
+   "severity": 1,
+   "alternatives": [
+    "本文主張",
+    "（直接陳述）"
+   ]
+  },
+  {
+   "phrase": "通過……的方式",
+   "severity": 2,
+   "alternatives": [
+    "藉……",
+    "以……"
+   ]
+  },
+  {
+   "phrase": "由於……的原因",
+   "severity": 3,
+   "alternatives": [
+    "由於……",
+    "因為……"
+   ]
+  },
+  {
+   "phrase": "在……的過程中",
+   "severity": 2,
+   "alternatives": [
+    "在……期間",
+    "當……時"
+   ]
+  },
+  {
+   "phrase": "對……進行……",
+   "severity": 3,
+   "alternatives": [
+    "（直接用動詞）",
+    "（改寫為動賓結構）"
+   ]
+  },
+  {
+   "phrase": "進行分析",
+   "severity": 2,
+   "alternatives": [
+    "分析",
+    "拆解"
+   ]
+  },
+  {
+   "phrase": "進行研究",
+   "severity": 2,
+   "alternatives": [
+    "研究",
+    "考察"
+   ]
+  },
+  {
+   "phrase": "進行探討",
+   "severity": 3,
+   "alternatives": [
+    "探討",
+    "討論"
+   ]
+  },
+  {
+   "phrase": "進行了深入的分析",
+   "severity": 3,
+   "alternatives": [
+    "深入分析",
+    "詳加分析"
+   ]
+  },
+  {
+   "phrase": "作出了重要貢獻",
+   "severity": 3,
+   "alternatives": [
+    "貢獻良多",
+    "促成"
+   ]
+  },
+  {
+   "phrase": "作出結論",
+   "severity": 2,
+   "alternatives": [
+    "斷定",
+    "歸納"
+   ]
+  },
+  {
+   "phrase": "有著重要的意義",
+   "severity": 3,
+   "alternatives": [
+    "其意義在於",
+    "重要"
+   ]
+  },
+  {
+   "phrase": "呈現出……的趨勢",
+   "severity": 2,
+   "alternatives": [
+    "趨向",
+    "逐漸"
+   ]
+  },
+  {
+   "phrase": "具有……的特點",
+   "severity": 2,
+   "alternatives": [
+    "其特點為",
+    "特徵是"
+   ]
+  },
+  {
+   "phrase": "成為……的重要組成部分",
+   "severity": 3,
+   "alternatives": [
+    "構成……的一部分",
+    "屬於……"
+   ]
+  },
+  {
+   "phrase": "圍繞……展開",
+   "severity": 2,
+   "alternatives": [
+    "以……為中心",
+    "環繞……"
+   ]
+  },
+  {
+   "phrase": "聚焦於",
+   "severity": 2,
+   "alternatives": [
+    "集中討論",
+    "以……為題"
+   ]
+  },
+  {
+   "phrase": "針對……進行",
+   "severity": 2,
+   "alternatives": [
+    "就……",
+    "對……"
+   ]
+  },
+  {
+   "phrase": "基於此",
+   "severity": 2,
+   "alternatives": [
+    "因此",
+    "據此"
+   ]
+  },
+  {
+   "phrase": "總而言之",
+   "severity": 2,
+   "alternatives": [
+    "要言之",
+    "總括而言"
+   ]
+  },
+  {
+   "phrase": "一言以蔽之",
+   "severity": 2,
+   "alternatives": [
+    "總之",
+    "簡言之"
+   ]
+  },
+  {
+   "phrase": "首先……其次……最後",
+   "severity": 3,
+   "alternatives": [
+    "（改以內容邏輯分段）",
+    "（保留於步驟說明）"
+   ]
+  },
+  {
+   "phrase": "一方面……另一方面",
+   "severity": 1,
+   "alternatives": [
+    "既……又……",
+    "（改為轉折句）"
+   ]
+  },
+  {
+   "phrase": "無疑",
+   "severity": 2,
+   "alternatives": [
+    "誠然",
+    "顯然"
+   ]
+  }
+ ],
+ "note": "Plain connectives (首先/然而/因此…) are counted only by transitions_initial_pct; the dictionary holds clichés and mainland-isms so the two features never double-count."
+}

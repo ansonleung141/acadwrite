@@ -24,6 +24,7 @@ if ROOT not in sys.path:
 
 from acadwrite import DATA_DIR, __version__
 from acadwrite import bench, citecheck, detect, docx, guard, humanize, metrics, qa, scaffold
+from acadwrite import zh
 
 
 def _read(path):
@@ -87,9 +88,13 @@ def cmd_new(a):
 
 def cmd_metrics(a):
     text = _read(a.file)
-    result = metrics.analyse(text,
-                             os.path.join(DATA_DIR, "awl_families.txt"),
-                             os.path.join(DATA_DIR, "freq_10k.txt"))
+    lang = a.lang if getattr(a, "lang", "auto") != "auto" else zh.detect_lang(text)
+    if lang == "zh":
+        result = metrics.analyse_zh(text)
+    else:
+        result = metrics.analyse(text,
+                                 os.path.join(DATA_DIR, "awl_families.txt"),
+                                 os.path.join(DATA_DIR, "freq_10k.txt"))
     if a.json:
         print(json.dumps(result, indent=2, default=str))
     else:
@@ -98,7 +103,8 @@ def cmd_metrics(a):
 
 def cmd_detect(a):
     text = _read(a.file)
-    result = detect.analyse(text)
+    lang = a.lang if getattr(a, "lang", "auto") != "auto" else zh.detect_lang(text)
+    result = detect.analyse_zh(text) if lang == "zh" else detect.analyse(text)
     if a.json:
         print(json.dumps(result, indent=2, default=str))
     else:
@@ -138,7 +144,7 @@ def cmd_humanize(a):
 def cmd_qa(a):
     text = _read(a.file)
     try:
-        result = qa.evaluate(text, genre=a.genre, section=a.section)
+        result = qa.evaluate(text, genre=a.genre, section=a.section, lang=a.lang)
     except ValueError as exc:
         sys.stderr.write("acadwrite: error: %s\n" % exc)
         sys.exit(2)
@@ -223,6 +229,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("file")
         p.add_argument("--json", action="store_true")
+        p.add_argument("--lang", choices=["auto", "en", "zh"], default="auto",
+                       help="force language (default: detect per document)")
         if name == "qa":
             p.add_argument("--genre", choices=list(qa.GENRES), default="essay")
             p.add_argument("--section", choices=list(qa.SECTIONS), default=None)

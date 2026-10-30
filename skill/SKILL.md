@@ -1,7 +1,7 @@
 ---
 name: academic-writing
 description: "Use when writing or checking academic essays/reports/labs."
-version: 2.1.1
+version: 2.2.0
 author: Hermes Agent (built for Anson)
 license: MIT
 metadata:
@@ -25,18 +25,25 @@ out loud, and that reads like him at his best. Research behind every rule:
 ~/.hermes/academic-writing/research/ (01-craft … 08-pipeline-evidence) and
 ROADMAP-v2.md.
 
+**Language routing.** `acadwrite` auto-detects Chinese (`--lang zh` to force).
+For Traditional-Chinese coursework (CHC1CM15P, CRCW) load
+references/chinese-academic.md and run every gate in zh mode: 書面語繁體
+only — never spoken Cantonese; 口語／粵語 markers must be 0; 簡體 must be 0;
+citation follows the course (PolyU history often uses footnotes/Chicago-style
+notes; the ELC APA rule is for ELC-assessed English work only).
+
 ## Toolkit (CLI)
 
 | Command | Purpose |
 |---|---|
 | `acadwrite new "<title>" --type essay\|report\|lab --cite ieee\|apa\|harvard` | Scaffold a project dir (brief, notes, outline, draft sections) |
-| `acadwrite qa FILE --genre essay\|report\|lab [--section abstract\|intro\|methods\|results\|discussion\|conclusion]` | Quality gate: scored rows vs data/bands.json (6 for essay/report full text, fewer for lab and section cells); exit 0 PASS / 1 WARN / 2 FAIL / 3 INSUFFICIENT |
+| `acadwrite qa FILE --genre essay\|report\|lab [--section …] [--lang auto\|en\|zh]` | Quality gate: scored rows vs data/bands.json (6 for essay/report full text, fewer for lab and section cells); exit 0 PASS / 1 WARN / 2 FAIL / 3 INSUFFICIENT. zh text auto-switches to data/bands_zh_seed.json |
 | `acadwrite detect FILE` | Stylistic AI-likeness (revision signal, never an authorship verdict) |
 | `acadwrite humanize FILE` | Style-revision brief (what to change and why) |
 | `acadwrite guard BEFORE AFTER` | Revision guard: protected spans survived + no padding/flattening/text loss; exit 0 clean / 2 violation |
 | `acadwrite citecheck PROJECT [--offline]` | Claim ledger + Crossref DOI check + copied-text check; exit 0 clean / 1 warnings / 2 fails / 3 no readable claims.json |
 | `acadwrite metrics FILE --json` | Raw metrics (for diagnosis) |
-| `acadwrite bench stats\|alarm CORPUS`, `bench bands CORPUS OUT` | Corpus calibration (Anson-only review step) |
+| `acadwrite bench stats\|alarm CORPUS`, `bench bands CORPUS OUT` | Corpus calibration (agent builds the corpus and runs the review; Anson supplies target-genre documents he owns and approves edge changes) |
 
 Every command accepts `.txt`, `.md` or `.docx` (except `new`, `citecheck` and
 `bench`, which take a title, a project directory and a corpus directory).
@@ -195,19 +202,31 @@ can defend out loud.
 - Detector features must be computed on `prose_units()` (the metrics view)
   and mapped back to file lines; never count hits in raw text and divide by
   prose words.
-- Recalibration: collect ≥30 human documents per cell into a corpus
-  (layout in acadwrite/bench.py), run `acadwrite bench alarm CORPUS` and
-  `acadwrite bench bands CORPUS OUT`, review the candidates with Anson,
+- Recalibration: build a corpus of ≥30 **target-genre** documents per cell
+  (`calibration/build_corpus.py` pulls Europe PMC OA sections + PERSUADE
+  essays; keep texts local, never committed), run `acadwrite bench stats`,
+  `bench alarm CORPUS` and `bench bands CORPUS OUT`, review the candidates,
   then edit data/bands.json and the frozen contract in tests/test_bands.py
-  together. Corpus statistics from the 2026-10-29 open-corpus review are in
+  together. Do the collection and first-pass review yourself; ask Anson only
+  for documents he owns and for sign-off on changed edges.
+- Do NOT adopt candidate percentiles when the corpus genre differs from the
+  assignment genre: published journal prose failed 29–60% of the seed rows on
+  sentence length, and high-school essays sit far above the essay FRE band —
+  adopting either would make the gate wrong for Anson's work. Only widen a
+  hard FAIL edge when it fires on genuine prose in the target genre.
+  `bench stats` drops documents under 300 words, so abstract and conclusion
+  cells rarely reach n≥30 from journal abstracts; keep their seed edges until
+  longer samples exist. Reference statistics:
   data/calibration-reference.json and calibration/REPORT-2026-10-29.md —
-  reference only, never gate edges. WARN edges are seed values; the one
-  hard FAIL edge (mean sentence length) is a gross-deviation guard at 40.
+  never gate edges. WARN edges are seed values; the one hard FAIL edge (mean
+  sentence length) is a gross-deviation guard at 40.
 
 ## References
 - references/prompts.md — prompt library (T01–T21); PIN v2 at the top
 - references/polyu-elc.md — PolyU ELC/EWR conventions: essay and report
   moves, academic-style rules, synthesis, APA referencing, pre-submission audit
+- references/chinese-academic.md — 中文學術寫作規範（書面語繁體、粵語→書面語
+  對照、歐化修正、標點、GB/T 7714／腳注引用、AI 套語）for --lang zh work
 - references/voice-anson.md — Anson's voice patterns + voice-matched rewrite prompt
 - references/ai-use-statement.md — AI-use disclosure template
 - references/craft.md — process, CARS/IMRaD, tense per section, citation styles, move templates

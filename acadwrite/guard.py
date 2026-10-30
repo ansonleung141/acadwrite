@@ -18,6 +18,9 @@ import re
 from collections import Counter
 
 from . import metrics as M
+from . import zh as ZH
+
+BOOK_RE = re.compile(r"《[^》\n]{1,40}》")
 
 # Word units end with \b; the percent sign does not, so it is a separate
 # alternative — appending \b to '%' makes it unmatchable before a space.
@@ -36,6 +39,11 @@ DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s,;)\]]+")
 CVE_RE = re.compile(r"\bCVE-\d{4}-\d{4,}\b")
 RFC_RE = re.compile(r"\bRFC\s?\d{3,5}\b")
 ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9]{1,}(?:-[A-Z0-9]+)*\b")
+# zh variant: hanzi ARE \w in Python re, so the English look-around guards
+# would reject every number adjacent to Chinese characters.
+ZH_NUMBER_RE = re.compile(
+    r"(?<![0-9A-Za-z_.])(?P<sign>[+\-\u2212])?(?:[0-9]+(?:[.,][0-9]+)*|\.[0-9]+)"
+    r"(?:\s?%|\s?" + UNIT + r"\b)?(?![0-9A-Za-z])(?!\.\d)")
 
 THRESHOLDS = {
     "word_growth_pct": 10.0,     # padding: words grew by more than this ...
@@ -84,8 +92,9 @@ def _citation_numbers(m):
     return numbers
 
 
-def _span_index(text):
+def _span_index(text, lang="en"):
     """canonical key -> {'text': display, 'count': n}."""
+    number_re = ZH_NUMBER_RE if lang == "zh" else NUMBER_RE
     index = {}
 
     def add(key, display):
@@ -120,7 +129,7 @@ def _span_index(text):
     def overlaps(m):
         return any(m.start() < e and s < m.end() for s, e in protected)
 
-    for m in NUMBER_RE.finditer(text):
+    for m in number_re.finditer(text):
         if overlaps(m):
             continue
         protected.append((m.start(), m.end()))
@@ -137,8 +146,51 @@ def protected_spans(text):
     return Counter({v["text"]: v["count"] for v in _span_index(text).values()})
 
 
-def missing_spans(before, after):
-    b, a = _span_index(before), _span_index(after)
+ZH_AUTHOR_RE = re.compile(r"([\u4e00-\u9fff]{2,6})（(\d{4})([a-zａ-ｚ]?)）")
+
+
+def _zh_extra_index(text):
+    """zh-only spans keyed from the RAW text (full-width punctuation)."""
+    index = {}
+
+    def add(key, display):
+        entry = index.setdefault(key, {"text": display, "count": 0})
+        entry["count"] += 1
+
+    for m in BOOK_RE.finditer(text):
+        add(("book", m.group(0)), m.group(0))
+    for m in ZH_AUTHOR_RE.finditer(text):
+        add(("author_year", m.group(1), int(m.group(2)), m.group(3).lower()),
+            m.group(0))
+    return index
+
+
+def _merge_index(base, extra):
+    for key, entry in extra.items():
+        if key in base:
+            base[key]["count"] += entry["count"]
+        else:
+            base[key] = entry
+    return base
+
+
+def _resolve_lang(before, after=None):
+    if (ZH.detect_lang(before) == "zh" or ZH.has_cjk_punct(before)
+            or (after is not None and
+                (ZH.detect_lang(after) == "zh" or ZH.has_cjk_punct(after)))):
+        return "zh"
+    return "en"
+
+
+def missing_spans(before, after, lang="auto"):
+    lang = lang if lang != "auto" else _resolve_lang(before, after)
+    if lang == "zh":
+        b = _merge_index(_span_index(before.translate(ZH.WIDTH_ALL), "zh"),
+                         _zh_extra_index(before))
+        a = _merge_index(_span_index(after.translate(ZH.WIDTH_ALL), "zh"),
+                         _zh_extra_index(after))
+    else:
+        b, a = _span_index(before), _span_index(after)
     out = []
     for key, entry in sorted(b.items(), key=lambda kv: str(kv[0])):
         have = a.get(key, {"count": 0})["count"]
@@ -147,7 +199,20 @@ def missing_spans(before, after):
     return out
 
 
-def _profile(text):
+def _profile(text, lang="en"):
+    if lang == "zh":
+        prose = ZH.prose_text(text)
+        words = ZH.hanzi(prose)
+        sents = [ZH.char_count(s) for s in ZH.sentences(prose)]
+        sents = [x for x in sents if x]
+        mean = sum(sents) / len(sents) if sents else 0.0
+        sd = (sum((x - mean) ** 2 for x in sents) / len(sents)) ** 0.5 if sents else 0.0
+        grams = ZH.bigrams(words)
+        window = grams[:500]
+        return {"words": len(words),
+                "ttr": M.ttr(window) if window else 0.0,
+                "mtld": M.mtld(grams) if len(grams) >= 100 else None,
+                "asl": mean, "cv": sd / mean if mean else 0.0}
     prose = M.prose_text(text)
     words = M.tokenize(prose)
     s = M.sentence_stats(prose)
@@ -156,8 +221,9 @@ def _profile(text):
             "asl": s.get("mean"), "cv": s.get("cv")}
 
 
-def drift(before, after):
-    b, a = _profile(before), _profile(after)
+def drift(before, after, lang="auto"):
+    lang = lang if lang != "auto" else _resolve_lang(before, after)
+    b, a = _profile(before, lang), _profile(after, lang)
     t = THRESHOLDS
     findings = []
     growth = 100.0 * (a["words"] - b["words"]) / max(1, b["words"])
@@ -178,8 +244,9 @@ def drift(before, after):
 
 
 def check(before, after):
-    missing = missing_spans(before, after)
-    d = drift(before, after)
+    lang = _resolve_lang(before, after)
+    missing = missing_spans(before, after, lang)
+    d = drift(before, after, lang)
     violations = ["MISSING SPAN: %r (%d -> %d)" % (m["span"], m["before"], m["after"])
                   for m in missing] + d["findings"]
     return {"clean": not violations, "violations": violations,

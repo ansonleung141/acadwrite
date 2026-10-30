@@ -269,3 +269,147 @@ def analyse(text, phrases=None, rank=None):
                             % (MIN_WORDS, MIN_SENTENCES) if insufficient else None),
         "caveat": CAVEAT,
     }
+
+
+# ------------------------------------------------------------------ zh mode
+NEGPAR_ZH_RE = re.compile(r"不(?:僅|但不僅|但).{0,40}?(?:而且|還|更)|不但.{0,40}?(?:而且|還|更)")
+ZH_MIN_CHARS = 150
+ZH_MIN_SENT = 5
+
+
+def load_phrases_zh(path=None):
+    data = None
+    if path:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        from . import zh as Z
+        data = Z.load_json("phrases_zh.json")
+    if data and path:
+        _CACHE["phrases_zh"] = data
+    return data
+
+
+def load_baselines_zh():
+    from . import zh as Z
+    data = Z.load_json("detector_baselines_zh.json")
+    if data is None:
+        raise FileNotFoundError("data/detector_baselines_zh.json missing")
+    return data
+
+
+def phrase_hits_zh(units, phrases):
+    """Dictionary hits per prose unit; longest phrase wins overlapping spans."""
+    hits = []
+    for idx, unit in enumerate(units, 1):
+        spans = []
+        for p in phrases:
+            for m in re.finditer(re.escape(p["phrase"]), unit):
+                spans.append((m.start(), m.end(), p))
+        spans.sort(key=lambda t: (t[0], t[0] - t[1]))
+        last_end = -1
+        for s, e, p in spans:
+            if s >= last_end:
+                hits.append({"phrase": p["phrase"], "severity": p["severity"],
+                             "line": idx, "start": s, "end": e,
+                             "context": unit.strip()[:150],
+                             "alternatives": p.get("alternatives", [])[:4]})
+                last_end = e
+    return hits
+
+
+def _zh_spans(units, pattern, taken):
+    out = []
+    for idx, unit in enumerate(units, 1):
+        for m in pattern.finditer(unit):
+            if any(i == idx and m.start() < e and s < m.end() for i, s, e in taken):
+                continue
+            out.append({"line": idx, "start": m.start(), "end": m.end(),
+                        "text": m.group(0)})
+            taken.append((idx, m.start(), m.end()))
+    return out
+
+
+def analyse_zh(text, phrases=None):
+    """Stylistic AI-likeness for Traditional-Chinese text (revision signal,
+    not an authorship verdict). Features and weights: data/detector_baselines_zh.json;
+    rationale and citations in calibration/zh-norms.md."""
+    from . import zh as Z
+    from . import metrics as M
+    phrases = (phrases or {"phrases": []}) if phrases is not None else None
+    if phrases is None:
+        phrases = load_phrases_zh() or {"phrases": []}
+    phrases = phrases["phrases"]
+    base = load_baselines_zh()["features"]
+    units = Z.prose_view(text)
+    prose = "\n\n".join(units)
+    chars = Z.char_count(prose)
+    sents = Z.sentences(prose)
+    lens = [Z.char_count(s) for s in sents if Z.char_count(s) > 0]
+
+    hits = phrase_hits_zh(units, phrases)
+    sev = Counter(h["severity"] for h in hits)
+    weighted = sev[3] * 6 + sev[2] * 2.5 + sev[1] * 1
+    density = 150.0 * weighted / max(1, chars)
+
+    negpar = _zh_spans(units, NEGPAR_ZH_RE, [])
+    taken = [(s["line"], s["start"], s["end"]) for s in negpar]
+    # dictionary hits overlapping a negpar span belong to the construction
+    hits = [h for h in hits
+            if not any(h["line"] == i and h["start"] < e and s < h["end"]
+                       for i, s, e in taken)]
+
+    m = M.analyse_zh(text)
+    if sents:
+        openers = [s[:2] for s in sents]
+        top_word, top_n = Counter(openers).most_common(1)[0]
+        opener_pct = 100 * top_n / len(sents)
+    else:
+        top_word, opener_pct = "", 0.0
+
+    values = {
+        "phrase_density_per_150": density,
+        "negpar_per_1000": 1000.0 * len(negpar) / max(1, chars),
+        "opener_top_pct": opener_pct,
+        "transitions_initial_pct": m["connectives_initial_pct"],
+        "sentence_cv": m["sentence_stats"]["cv"],
+        "spoken_per_1000": m["spoken_per_1000"],
+        "simplified_ratio": m["simplified_ratio"],
+        "width_mix": m["width_mix"],
+        "emdash_per_250": m["emdash_per_250"],
+    }
+    reasons, features = [], {}
+    for name, spec in base.items():
+        value = values[name]
+        if name == "sentence_cv" and len(lens) < 5:
+            value = None
+            reasons.append("sentence rhythm not scored: %d sentences (< 5)" % len(lens))
+        points, z = contribution(value, spec)
+        features[name] = {"value": value, "z": z, "points": round(points, 2)}
+        if points >= 1:
+            reasons.append("%s = %s (+%.1f)" % (name,
+                           "None" if value is None else "%.3f" % value, points))
+
+    total = min(100.0, sum(f["points"] for f in features.values()))
+    insufficient = chars < ZH_MIN_CHARS or len(lens) < ZH_MIN_SENT
+    spans = [{"text": h["phrase"], "line": h["line"],
+              "feature": "phrase_dictionary", "severity": h["severity"]}
+             for h in hits]
+    spans += [{"text": s["text"], "line": s["line"],
+               "feature": "negative_parallelism"} for s in negpar]
+    return {
+        "score": None if insufficient else round(total, 1),
+        "band": "insufficient evidence" if insufficient else band_of(total),
+        "score_label": "stylistic AI-likeness (zh)",
+        "features": features,
+        "spans": spans[:40], "spans_total": len(spans),
+        "hits": hits, "sev_counts": dict(sev),
+        "weighted_hits_per_150": round(density, 2),
+        "sentence_stats": m["sentence_stats"], "chars": chars,
+        "reasons": reasons,
+        "min_length_note": ("Under %d hanzi or %d sentences: not enough evidence "
+                            "for a band." % (ZH_MIN_CHARS, ZH_MIN_SENT)
+                            if insufficient else None),
+        "caveat": CAVEAT,
+        "lang": "zh",
+    }

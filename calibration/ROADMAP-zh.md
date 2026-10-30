@@ -58,7 +58,13 @@ packaging are language-neutral and reused as-is.
 ## Status
 
 - [x] Phase 1 — zh.py, fixtures, tests
-- [ ] Phase 2 — research files received
-- [ ] Phase 3 — integration
-- [ ] Phase 4 — skill + prompts
-- [ ] Phase 5 — calibration corpus
+- [x] Phase 2 — research files received and reviewed (14 plain connectives
+      removed from phrases_zh so the dictionary and transitions feature never
+      double-count; nominalisation warn floor relaxed to 0 — 進行-free prose
+      is economical, not defective)
+- [x] Phase 3 — integration: metrics/qa/detect/guard/citecheck zh paths,
+      --lang flag, 23 integration tests (v2.2.0)
+- [x] Phase 4 — skill: chinese-academic.md reference + language routing in
+      SKILL.md (zh prompt variants in prompts.md deferred)
+- [ ] Phase 5 — calibration corpus (Anson's CHC1CM15P papers + open Chinese
+      journals; ≥30 per cell)

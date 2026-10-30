@@ -40,6 +40,20 @@ def _words(text):
     return re.findall(r"[a-z0-9']+", text.lower())
 
 
+def _is_zh(text):
+    from . import zh as Z
+    return Z.detect_lang(text) == "zh" or Z.has_cjk_punct(text)
+
+
+def _plain(text):
+    """Language-aware comparable form: hanzi-only string for zh, word string
+    for English (so a Chinese quote can actually be verified)."""
+    if _is_zh(text):
+        from . import zh as Z
+        return "".join(Z.hanzi(text))
+    return " ".join(_words(text))
+
+
 _DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/",
                  "http://dx.doi.org/", "doi:")
 
@@ -122,16 +136,30 @@ def title_overlap(a, b):
 
 
 def verbatim_runs(draft, source, n=RUN_WORDS):
-    """Distinct n-word sequences that appear in both texts."""
-    d, s = _words(draft), _words(source)
-    grams = {tuple(s[i:i + n]) for i in range(len(s) - n + 1)}
+    """Distinct copied sequences in both texts: 8 words (English) or 12
+    hanzi (Chinese)."""
+    if _is_zh(draft):
+        from . import zh as Z
+        d, s, n = "".join(Z.hanzi(draft)), "".join(Z.hanzi(source)), 12
+    else:
+        d, s = _words(draft), _words(source)
+    if isinstance(d, str):
+        grams = {s[i:i + n] for i in range(len(s) - n + 1)}
+    else:
+        grams = {tuple(s[i:i + n]) for i in range(len(s) - n + 1)}
     seen, out, i = set(), [], 0
     while i <= len(d) - n:
-        if tuple(d[i:i + n]) in grams:
+        window = d[i:i + n]
+        hit = window in grams if isinstance(window, str) else tuple(window) in grams
+        if hit:
             j = i + n
-            while j < len(d) and tuple(d[j - n + 1:j + 1]) in grams:
+            while j < len(d):
+                nxt = d[j - n + 1:j + 1]
+                nxt = nxt if isinstance(nxt, str) else tuple(nxt)
+                if nxt not in grams:
+                    break
                 j += 1
-            run = " ".join(d[i:j])
+            run = "".join(d[i:j]) if isinstance(d, str) else " ".join(d[i:j])
             if run not in seen:
                 seen.add(run)
                 out.append(run)
@@ -157,13 +185,16 @@ def check(ledger, notes, drafts=(), online=False):
                 findings.append({"check": "unknown_source", "level": "fail", "id": c["id"],
                                  "detail": "cites %s, which is not in sources" % sid})
         quote = (c.get("quote") or "").strip()
+        qplain = _plain(quote)
+        # English minimum is 3 WORDS; Chinese minimum is 6 HANZI.
+        too_short = len(qplain) < 6 if _is_zh(quote) else len(_words(quote)) < 3
         if not quote:
             findings.append({"check": "missing_quote", "level": "warn", "id": c["id"],
                              "detail": "no supporting quote"})
-        elif ids and len(_words(quote)) < 3:
+        elif ids and too_short:
             findings.append({"check": "quote_too_short", "level": "warn", "id": c["id"],
                              "detail": "quote %r is too short to verify" % quote[:50]})
-        elif ids and not any(" ".join(_words(quote)) in " ".join(_words(blocks.get(sid, "")))
+        elif ids and not any(qplain in _plain(blocks.get(sid, ""))
                              for sid in ids):
             findings.append({"check": "quote_not_in_notes", "level": "fail", "id": c["id"],
                              "detail": "quote %r not found in the notes of %s" % (quote[:50], ids)})

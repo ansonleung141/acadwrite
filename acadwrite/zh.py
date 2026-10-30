@@ -17,6 +17,11 @@ TERMINALS = "。！？!?…"
 PUNCT_FULL = "，。、；：？！「」『』（）《》〈〉【】…—·"
 PUNCT_HALF = ",.;:?!\"'()[]<>-"
 FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９％．", "0123456789%.")
+WIDTH_PAIRS = {"０": "0", "１": "1", "２": "2", "３": "3", "４": "4", "５": "5",
+               "６": "6", "７": "7", "８": "8", "９": "9", "％": "%", "．": ".",
+               "［": "[", "］": "]", "（": "(", "）": ")", "＋": "+", "－": "-",
+               "：": ":", "；": ";", "，": ","}
+WIDTH_ALL = str.maketrans(WIDTH_PAIRS)
 BOOK_TITLE_RE = re.compile(r"《[^》\n]{1,40}》")
 BULLET_RE = re.compile(r"^\s*[-*•·、]\s*")
 
@@ -34,6 +39,17 @@ def detect_lang(text, threshold=0.15):
     if c + l == 0:
         return "en"
     return "zh" if c / (c + l) >= threshold else "en"
+
+
+CJK_PUNCT = "，。、；：？！「」『』（）［］《》〈〉【】％"
+# NOTE: em dash — and ellipsis … are deliberately excluded: they are common
+# in English typography and would misroute English text to the zh path.
+
+
+def has_cjk_punct(text):
+    """True when full-width Chinese punctuation is present (a zh signal even
+    in strings too short for hanzi-ratio detection, e.g. '［1］')."""
+    return any(c in CJK_PUNCT for c in text)
 
 
 # ------------------------------------------------------------- units

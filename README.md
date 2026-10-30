@@ -74,6 +74,18 @@ phrases.json). All sources cited inline in those files.
 
 ## Changelog
 
+**2.2.0** — Traditional-Chinese mode (--lang auto|en|zh; zh auto-detected).
+Character-based metrics (sentence length in hanzi, punctuation density,
+connectives/hedges/進行-作出 nominalisation, 口語-Cantonese markers,
+simplified-char ratio, bigram TTR/MTLD), a zh detector (92-phrase cliché
+lexicon, 不僅…而且, openers, uniform rhythm, width mixing) with cited
+baselines (calibration/zh-norms.md), zh guard spans (《書名》, full-width
+numbers/％, 中文 author-year, width-only edits clean), and citecheck that can
+finally verify Chinese quotes (hanzi containment, 12-hanzi verbatim runs).
+New skill reference chinese-academic.md (書面語繁體 rules, 55 粵語→書面語
+pairs, 歐化 rewrites, punctuation, GB/T 7714/footnote citation). 23 zh
+integration tests; suite 402 passed / 7 skipped.
+
 **2.1.1** — PolyU ELC/EWR reference added (references/polyu-elc.md): essay and
 report section moves, the ten academic-style rules (tentative language, no
 you/we, no contractions or rhetorical questions, connector caution), synthesis

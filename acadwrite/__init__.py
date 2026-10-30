@@ -7,7 +7,7 @@ Research backing: ~/.hermes/academic-writing/research/
 """
 import os
 
-__version__ = "2.1.1"
+__version__ = "2.2.0"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
