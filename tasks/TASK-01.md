@@ -5,7 +5,7 @@ Creates the git repo and commits v1.0 exactly as it is, with the 278-test suite 
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-01 --check
 python3 tasks/apply.py TASK-01
 ```

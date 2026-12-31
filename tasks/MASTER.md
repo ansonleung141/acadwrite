@@ -1,12 +1,12 @@
 # acadwrite v2 — build plan (MASTER)
 
-This plan updates acadwrite (Anson's academic-writing system) from v1.0 to
+This plan updates acadwrite (the author's academic-writing system) from v1.0 to
 v2.0. **Every step has already been built and tested.** The finished files
 are in `tasks/payload/`; `tasks/apply.py` copies them in, checks every
 file's sha256, runs the full test suite against counts that were observed on
 this exact payload, and commits. The executor makes no decisions.
 
-Repo: `/home/anson141/.hermes/academic-writing`
+Repo: `~/.hermes/academic-writing`
 Skill (updated by TASK-07 only): `~/.hermes/skills/productivity/academic-writing`
 
 ## What v2 is
@@ -27,7 +27,7 @@ Skill (updated by TASK-07 only): `~/.hermes/skills/productivity/academic-writing
 ## How to run a task (the only procedure)
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-NN --check    # 1. preconditions only
 python3 tasks/apply.py TASK-NN            # 2. copy, verify, commit
 ```
@@ -67,9 +67,9 @@ task whose previous task is not the last commit.
 
 ## User-only actions (never attempted by an agent)
 
-- Filling `calibration/voice-batch-01.md` (Anson writes those rewrites).
+- Filling `calibration/voice-batch-01.md` (the author writes those rewrites).
 - Collecting the human reference corpus and approving any band change
-  (`acadwrite bench bands` output → Anson reviews → edits data/bands.json).
+  (`acadwrite bench bands` output → the author reviews → edits data/bands.json).
 - `git push`, publishing, deleting backups.
 
 ## Supervisor procedure (for the planning model that watches the workers)
@@ -80,7 +80,7 @@ task whose previous task is not the last commit.
    `~/.hermes/bin/uvx pytest tests/ -q` matches the table above.
 3. On BLOCKED: do not dispatch the next task. Read the BLOCKED block, check
    whether it has an outside cause (repo or tasks/ edited by hand, a task
-   run twice or out of order) and report to Anson with your diagnosis.
+   run twice or out of order) and report to the author with your diagnosis.
    Never "fix" a payload file or rerun with changes. Only TASK-05
    acceptance check 3 uses the network (Crossref); if that one check fails
    with no network, report it as "network" rather than BLOCKED.
@@ -88,8 +88,8 @@ task whose previous task is not the last commit.
 
 ## Launch prompt (copy-paste, change NN)
 
-> Read /home/anson141/.hermes/academic-writing/tasks/MASTER.md, then
-> /home/anson141/.hermes/academic-writing/tasks/TASK-NN.md. Run exactly the
+> Read ~/.hermes/academic-writing/tasks/MASTER.md, then
+> ~/.hermes/academic-writing/tasks/TASK-NN.md. Run exactly the
 > commands in TASK-NN.md, in order, from the repo directory. Do not edit any
 > file. If any command prints BLOCKED or any acceptance check differs from
 > the expected output, stop and reply with the BLOCKED block or the

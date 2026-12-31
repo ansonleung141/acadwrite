@@ -78,7 +78,7 @@ def test_sentence_initial_marker_detected():
 
 
 def test_informal_connectors_are_invisible_to_the_metric():
-    """Anson's own connectors (so / and / This is because) are not in TRANSITIONS,
+    """the author's own connectors (so / and / This is because) are not in TRANSITIONS,
     which is why voice mode fails the 20-35% band by construction."""
     assert M.transition_stats("So the value rose. And the trend held.")["sentence_initial_markers"] == 0
 

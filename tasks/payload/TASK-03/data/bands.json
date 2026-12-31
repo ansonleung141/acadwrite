@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "status": "SEED TABLE. Edges come from published anchors, not from a local corpus. Do not tighten any edge or enable any FAIL edge until data/bands-candidates.json (acadwrite bench) has been reviewed by Anson.",
+ "status": "SEED TABLE. Edges come from published anchors, not from a local corpus. Do not tighten any edge or enable any FAIL edge until data/bands-candidates.json (acadwrite bench) has been reviewed by the author.",
  "decision_rule": {
   "INSUFFICIENT": "fewer than min_words_verdict prose words: rows are shown, no verdict (exit 3)",
   "FAIL": "any scored row FAIL (only rows with fail_enabled can FAIL), or detector band high/very high, or warn_rows_to_fail or more scored rows WARN (exit 2)",

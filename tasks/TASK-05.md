@@ -5,7 +5,7 @@ Adds citecheck.py (claim ledger, Crossref DOI check with cache and rate limit, v
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-05 --check
 python3 tasks/apply.py TASK-05
 ```

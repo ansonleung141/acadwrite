@@ -5,7 +5,7 @@ New sentence splitter with a prose view (tables, captions, equation lines, label
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-02 --check
 python3 tasks/apply.py TASK-02
 ```

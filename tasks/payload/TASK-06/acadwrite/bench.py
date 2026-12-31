@@ -95,7 +95,7 @@ def stats(corpus):
 def candidate_bands(corpus):
     """Empirical edges (WARN = p05-p95, FAIL = p01-p99), all FAIL edges disabled."""
     table = {"review_note": ("REVIEW REQUIRED: candidate edges from the local corpus. "
-                             "Nothing here affects the gate until Anson copies edges into "
+                             "Nothing here affects the gate until the author copies edges into "
                              "data/bands.json by hand."),
              "cells": {}}
     for cell, row in stats(corpus).items():

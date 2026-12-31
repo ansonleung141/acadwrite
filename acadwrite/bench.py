@@ -107,7 +107,7 @@ def candidate_bands(corpus):
     copied cell-by-cell; it is still review-only and never edits the live table.
     """
     table = {"review_note": ("REVIEW REQUIRED: candidate edges from the local corpus. "
-                             "Nothing here affects the gate until Anson copies edges into "
+                             "Nothing here affects the gate until the author copies edges into "
                              "data/bands.json by hand."),
              "cells": {}}
     for cell, row in stats(corpus).items():

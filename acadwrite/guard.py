@@ -67,7 +67,10 @@ def _number_key(m):
     if re.fullmatch(r"\d{1,3}(?:,\d{3})+", digits):
         value = float(digits.replace(",", ""))          # thousands separators
     else:
-        value = float(digits.replace(",", "."))         # decimal comma or dot
+        try:
+            value = float(digits.replace(",", "."))     # decimal comma or dot
+        except ValueError:
+            return ("number", raw)                      # multi-dot tokens (e.g. 1.5.4) stay literal
     return ("number", sign * value, unit)
 
 

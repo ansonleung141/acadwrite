@@ -5,7 +5,7 @@ Updates the scaffold (claims.json), README, version 2.0.0, and installs skill v2
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-07 --check
 python3 tasks/apply.py TASK-07
 ```

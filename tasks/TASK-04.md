@@ -5,7 +5,7 @@ Rewrites detect.py (continuous contributions from data/detector-baselines.json, 
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-04 --check
 python3 tasks/apply.py TASK-04
 ```

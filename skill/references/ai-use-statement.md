@@ -1,6 +1,6 @@
 # AI-use statement template
 
-Fill from the project files (00-brief.md, claims.json, the changelog). Anson
+Fill from the project files (00-brief.md, claims.json, the changelog). the author
 edits it into his own words and includes it where the course requires a
 GenAI declaration. Never understate the drafting role.
 

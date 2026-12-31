@@ -51,7 +51,7 @@ packaging are language-neutral and reused as-is.
 4. **Skill + prompts** — chinese-academic.md reference, zh drafting/critique
    prompt variants, SKILL.md language routing (default en; zh for
    CHC1CM15P/CRCW-style work; 書面語繁體 only, never spoken Cantonese).
-5. **Calibration** — zh corpus: Anson's CHC1CM15P past papers + open-access
+5. **Calibration** — zh corpus: the author's CHC1CM15P past papers + open-access
    Chinese journal articles (≥30 per cell) → `bench` zh cells; tighten
    bands after review.
 
@@ -66,5 +66,5 @@ packaging are language-neutral and reused as-is.
       --lang flag, 23 integration tests (v2.2.0)
 - [x] Phase 4 — skill: chinese-academic.md reference + language routing in
       SKILL.md (zh prompt variants in prompts.md deferred)
-- [ ] Phase 5 — calibration corpus (Anson's CHC1CM15P papers + open Chinese
+- [ ] Phase 5 — calibration corpus (the author's CHC1CM15P papers + open Chinese
       journals; ≥30 per cell)

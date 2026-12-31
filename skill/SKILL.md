@@ -2,7 +2,7 @@
 name: academic-writing
 description: "Use when writing or checking academic essays/reports/labs."
 version: 2.2.0
-author: Hermes Agent (built for Anson)
+author: Hermes Agent (built for the author)
 license: MIT
 metadata:
   hermes:
@@ -15,12 +15,12 @@ metadata:
 
 ## When to Use
 
-Load when Anson asks to write, draft, revise, check, humanize, or de-AI an
+Load when the author asks to write, draft, revise, check, humanize, or de-AI an
 academic essay, report, lab write-up, or any university prose deliverable
 (STEM or not), or asks for a writing-quality analysis. Loading this skill IS
 the single entry point: follow the phases below and call the CLI at each gate.
 
-Goal: a top-band undergraduate document that Anson understands, can defend
+Goal: a top-band undergraduate document that the author understands, can defend
 out loud, and that reads like him at his best. Research behind every rule:
 ~/.hermes/academic-writing/research/ (01-craft … 08-pipeline-evidence) and
 ROADMAP-v2.md.
@@ -43,14 +43,14 @@ notes; the ELC APA rule is for ELC-assessed English work only).
 | `acadwrite guard BEFORE AFTER` | Revision guard: protected spans survived + no padding/flattening/text loss; exit 0 clean / 2 violation |
 | `acadwrite citecheck PROJECT [--offline]` | Claim ledger + Crossref DOI check + copied-text check; exit 0 clean / 1 warnings / 2 fails / 3 no readable claims.json |
 | `acadwrite metrics FILE --json` | Raw metrics (for diagnosis) |
-| `acadwrite bench stats\|alarm CORPUS`, `bench bands CORPUS OUT` | Corpus calibration (agent builds the corpus and runs the review; Anson supplies target-genre documents he owns and approves edge changes) |
+| `acadwrite bench stats\|alarm CORPUS`, `bench bands CORPUS OUT` | Corpus calibration (agent builds the corpus and runs the review; the author supplies target-genre documents he owns and approves edge changes) |
 
 Every command accepts `.txt`, `.md` or `.docx` (except `new`, `citecheck` and
 `bench`, which take a title, a project directory and a corpus directory).
 Exit 2 can also mean the file was unreadable or a flag value was invalid —
 check stderr before reading a gate result. Data files in
 ~/.hermes/academic-writing/data/ are frozen by tests: bands.json changes only
-after Anson reviews `acadwrite bench bands` output.
+after the author reviews `acadwrite bench bands` output.
 
 ## Workflow
 
@@ -59,7 +59,7 @@ citation style, deadline, genre (essay/report/lab), and the **style
 authority** — the department brief wins, then the ELC/EWR guide if the
 subject is EWR-assessed, then the skill defaults (references/polyu-elc.md).
 Record the instruction word (analyse, evaluate, discuss, justify, …) and what
-it demands. Ask Anson only for what is not derivable from the course files.
+it demands. Ask the author only for what is not derivable from the course files.
 
 **P1 Research.** Real sources only (library DBs, arXiv, course texts). One
 `## S<n> Author (Year)` block per source in 01-research-notes.md with the
@@ -76,7 +76,7 @@ not audit the source itself — do that with T06 before P5.
 **P2 Outline.** Thesis/aim + argument map (claim → evidence → warrant) or
 IMRaD plan in 02-outline.md, plus a terminology ledger. For PolyU essays the
 opening is a **general statement** — not a rhetorical question or an anecdote
-(CILL); the introduction defines key terms and ends with a roadmap. Anson
+(CILL); the introduction defines key terms and ends with a roadmap. the author
 signs off for graded work.
 
 **P3 Draft.** Section by section with the T04 drafters in
@@ -100,7 +100,7 @@ ranked, each with quoted evidence and a fix. Attack warrants, not wording.
 
 **P5 Revise — two passes, each followed by the guard.**
 Pass 1 concision (Williams/Zinsser: characters as subjects, actions as
-verbs, old→new). Pass 2 voice + register: apply references/voice-anson.md
+verbs, old→new). Pass 2 voice + register: apply references/voice-author.md
 PATTERNS (what he deletes, adds, joins, reorders) and the hedge ladder on
 causal claims only (demonstrates > shows > indicates > suggests > may).
 After EACH pass: save the before/after files and run
@@ -123,7 +123,7 @@ section, then the whole document (`--genre` only). Scored rows depend on the
 cell: six for essay/report full text (Flesch Reading Ease, mean sentence
 length, sentence-length SD, hedges, nominalizations, transition-marked
 sentences); three for lab full text (register and cohesion are report-only —
-Anson's plain lab register is not a defect, never inflate it); section cells
+the author's plain lab register is not a defect, never inflate it); section cells
 score 3–6, and `--section` selects the cell and ignores `--genre`, so a lab
 section run can still score register. All other rows are INFO and never
 change the verdict. Verdict: any FAIL row, a high detector band, or 4+ WARN
@@ -157,7 +157,7 @@ with a one-line reason in the changelog); for ELC/EWR-assessed work run the
 PolyU pre-submission audit (references/polyu-elc.md §9) and record any
 departure from the department brief; read aloud once; deliver the
 document, the changelog, and an AI-use statement from
-references/ai-use-statement.md for Anson to edit and include where the
+references/ai-use-statement.md for the author to edit and include where the
 course requires it.
 
 ## Rules that apply in every phase
@@ -172,7 +172,7 @@ course requires it.
   DOIs, acronyms, code) are still there, treating formatting-only edits as
   equivalent (0.5/.5, 1,000/1000, 50 %/50%). It is a safety net, not a proof
   that meaning is unchanged — read the diff too.
-- Show Anson the outline, each section draft, and the final version; he
+- Show the author the outline, each section draft, and the final version; he
   reviews, approves, records demos and submits.
 - Never hand the student a finished piece he has not engaged with: the
   workflow's checkpoints (outline sign-off, section review, read-aloud) are
@@ -182,7 +182,7 @@ course requires it.
 
 A drafting and revising partner, not an authorship substitute. Undisclosed
 AI-generated submission violates PolyU's academic-integrity policy. Use the
-AI-use statement; the strongest protection is work Anson understands and
+AI-use statement; the strongest protection is work the author understands and
 can defend out loud.
 
 ## Maintaining the toolkit
@@ -207,12 +207,12 @@ can defend out loud.
   essays; keep texts local, never committed), run `acadwrite bench stats`,
   `bench alarm CORPUS` and `bench bands CORPUS OUT`, review the candidates,
   then edit data/bands.json and the frozen contract in tests/test_bands.py
-  together. Do the collection and first-pass review yourself; ask Anson only
+  together. Do the collection and first-pass review yourself; ask the author only
   for documents he owns and for sign-off on changed edges.
 - Do NOT adopt candidate percentiles when the corpus genre differs from the
   assignment genre: published journal prose failed 29–60% of the seed rows on
   sentence length, and high-school essays sit far above the essay FRE band —
-  adopting either would make the gate wrong for Anson's work. Only widen a
+  adopting either would make the gate wrong for the author's work. Only widen a
   hard FAIL edge when it fires on genuine prose in the target genre.
   `bench stats` drops documents under 300 words, so abstract and conclusion
   cells rarely reach n≥30 from journal abstracts; keep their seed edges until
@@ -227,7 +227,7 @@ can defend out loud.
   moves, academic-style rules, synthesis, APA referencing, pre-submission audit
 - references/chinese-academic.md — 中文學術寫作規範（書面語繁體、粵語→書面語
   對照、歐化修正、標點、GB/T 7714／腳注引用、AI 套語）for --lang zh work
-- references/voice-anson.md — Anson's voice patterns + voice-matched rewrite prompt
+- references/voice-author.md — the author's voice patterns + voice-matched rewrite prompt
 - references/ai-use-statement.md — AI-use disclosure template
 - references/craft.md — process, CARS/IMRaD, tense per section, citation styles, move templates
 - references/metrics.md — metric formulas and implementation notes

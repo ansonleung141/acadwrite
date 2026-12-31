@@ -5,7 +5,7 @@ Replaces qa.py and data/bands.json: 6 scored rows (FRE, mean sentence length, se
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-03 --check
 python3 tasks/apply.py TASK-03
 ```

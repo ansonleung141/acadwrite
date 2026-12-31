@@ -1,11 +1,11 @@
 # TASK-06 — Corpus harness
 
-Adds bench.py (`acadwrite bench stats|bands|alarm CORPUS`) and makes the calibration tests use the bands.json cell layout. Nothing here changes bands; candidate edges are for Anson's review.
+Adds bench.py (`acadwrite bench stats|bands|alarm CORPUS`) and makes the calibration tests use the bands.json cell layout. Nothing here changes bands; candidate edges are for the author's review.
 
 ## Run
 
 ```bash
-cd /home/anson141/.hermes/academic-writing
+cd ~/.hermes/academic-writing
 python3 tasks/apply.py TASK-06 --check
 python3 tasks/apply.py TASK-06
 ```

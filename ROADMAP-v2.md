@@ -15,7 +15,7 @@ calibration review) — 362 tests, tags v2.0.0 … v2.1.0. The calibration corpu
 (Europe PMC OA journal prose + PERSUADE 2.0) was not the target genre, so WARN
 edges were left unchanged and its statistics recorded as reference data; the
 mean-sentence-length hard-FAIL edge was widened to 40 as a gross-deviation
-guard. Remaining Anson-only work: an **undergraduate coursework corpus** (≥30
+guard. Remaining author-only work: an **undergraduate coursework corpus** (≥30
 documents per cell) to set WARN edges properly, voice calibration from his own
 writing, and the first real end-to-end coursework run.
 
@@ -401,7 +401,7 @@ Fix exactly the defects the xfails document, in this order:
    warrants (claim/evidence/warrant per paragraph), not adjectives. Keep the
    verbatim-quote rule; auto-discard non-quoting objections.
 4. **Revise passes 3 → 2 (R6):** keep concision; merge register+voice into
-   one pass driven by Anson's own exemplars rather than abstract rules;
+   one pass driven by the author's own exemplars rather than abstract rules;
    require a diff per pass; reject edits that change claims; stop rule — a
    pass producing no rubric-relevant change ends the loop.
 5. **P7 reframe: voice fidelity, not evasion (R9).** Remove the
@@ -436,7 +436,7 @@ Fix exactly the defects the xfails document, in this order:
    code hash. Literature numbers may seed cells as a prior only — our
    tokenizer differs (published implied ASW 1.82 vs our measured 1.92 on
    comparable prose moves FRE by 8 points).
-   - Practical sources: Anson's own marked assignments (he has the marks),
+   - Practical sources: the author's own marked assignments (he has the marks),
      PolyU course papers, top-cited RA sections under fair use for
      calibration, classmates' consenting drafts.
 2. **AI fixtures:** GLM-5.3 and DeepSeek texts generated locally (we have the
@@ -508,7 +508,7 @@ recalibration).
 
 ---
 
-## 8. Open decisions for Anson
+## 8. Open decisions for the author
 
 1. **P7 humanize framing** — research says humanizers measurably degrade prose
    (padding, register flattening, diversity loss) and detector evasion is both

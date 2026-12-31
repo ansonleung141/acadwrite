@@ -13,7 +13,7 @@ Sources are listed at the end; pages were checked 2026-10-29 (CILL pages date
 2. **If the subject is EWR-assessed** (English Writing Requirement, usually a
    CAR subject), the ELC genre guide and checklist apply.
 3. Otherwise the skill's defaults apply.
-4. `voice-anson.md` governs texture only; it never overrides 1–3.
+4. `voice-author.md` governs texture only; it never overrides 1–3.
 
 ELC's default referencing style is **APA** (author–date). Engineering
 departments commonly require IEEE; always use the style the brief names.
