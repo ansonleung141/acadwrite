@@ -1,5 +1,7 @@
 # acadwrite — Academic Writing System for Hermes Agent
 
+![tests](https://github.com/ansonleung141/acadwrite/actions/workflows/tests.yml/badge.svg)
+
 A modular toolkit + workflow for producing top-band undergraduate essays,
 reports and lab write-ups, with quantitative quality gates, an AI-style
 detector, and a humanization pass. Pure Python 3 stdlib, no dependencies.
